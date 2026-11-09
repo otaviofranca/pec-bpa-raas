@@ -1,0 +1,223 @@
+===== PAGINA 1 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=59] RAAS - Registro das Ações Ambulatoriais em Saúde - CABEÇALHO - Codigo Linha = 01
+[x=74] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=88] cbc-codlinha | S | 002 001 002 Codigo da Linha do Header - 01 | CHAR - 01 | 1
+[x=103] 2 | cbc-hdr | S | 005 003 007 #RAS# - indicador de início do cabeçalho | CHAR
+[x=118] 3 | cbc-mvm | S | 006 008 013 Ano e mês do movimento de produção no formato (AAAAMM) | CHAR
+[x=132] 006 014 019 Quantidade de folhas de produção gravadas. Completar com zeros à
+[x=139] 4 | cbc-lin | S | CHAR
+[x=147] esquerda
+[x=161] 5 | cbc-smt-vrf | S | 004 020 023 Campo de controle. DOMÍNIO [1111..2221] | NUM - OBS no final deste arquivo.
+[x=176] 6 | cbc-rsp | S | 030 024 053 Nome do órgão de origem responsável pela informação | CHAR
+[x=190] 7 | cbc-sgl | S | 006 054 059 | Sigla ou código do órgão de origem responsável peladigitação. | CHAR
+[x=205] 014 060 073 CNPJ do prestador ou do órgão público responsável pela
+[x=212] 8 | cbc-cgccpf | S | CHAR
+[x=219] informação. Completar com zeros à esquerda
+[x=234] 9 | cbc-dst | S | 040 074 113 Nome do órgão de destino do arquivo | CHAR
+[x=248] 10 cbc-dst-in | S | 001 114 114 Indicador do órgão destino Estadual ou Municipal - “M” | CHAR
+[x=263] 11 cbc-dtger | S | 008 115 122 Data (AAAAMMDD) de geração de remessa | CHAR
+[x=277] CHAR
+[x=284] 12 cbc_versao | S | 005 123 127 Versão do Sistema
+[x=292] Preencher XX.XX Exemplo: 02.20
+[x=306] 13 Filler | S | 010 128 137 Filler | Preencher com zero
+[x=321] 14 cbc_bdversao | S | 007 138 144 Versão do BDSIA Utilizado | CHAR
+[x=335] 015 145 159 Correspondente aos caracteres CR - CHR(13) + LF - CHR(10), do
+[x=343] 15 cbc-fim | S | CHAR
+[x=350] padrão ASCII (.TXT), indicando fim do cabeçalho
+[x=559] Atualizado em AGOSTO/2026 | 1
+===== PAGINA 2 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=84] Folha de dados do paciente do Atendimento Psicossocial - REGISTRO DETALHE - codigo Linha = 15
+[x=99] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=114] 002 001 002 Código da linha da produção detalhe da Atenção | NUM - Obrigatorio
+[x=121] 1 | ras_codlinha_ad_corpo | S
+[x=128] Psicossocial = 15 | 15 =Atenção Psicossocial (CORPO)
+[x=143] 2 | ras_coduf | S | 002 003 004 Código da Unidade da Federação (IBGE) | NUM
+[x=157] 3 | ras_cmp | S | 006 005 010 Ano e mês da produção no formato (AAAAMM) | CHAR
+[x=172] 007 011 017 Código da Unidade Prestadora de Serviços (c/ dígito
+[x=179] 4 | ras_codcnes | S | NUM
+[x=187] verificador)
+[x=201] CHAR
+[x=212] 5 | ras_cnspct | N | 015 018 032 Cartão Nacional de Saúde Paciente | *Caso não tenha, colocar zeros
+[x=226] *Caso preenchido, colocar zeros na coluna CPF
+[x=237] 6 | ras_dtiinval | S | 008 033 040 Data (YYYYMMDD) inicial da validade | CHAR
+[x=252] 7 | ras_dtfimval | N | 008 041 048 Data (YYYYMMDD) final da validade | CHAR
+[x=266] 8 | ras_nomepcnte | S | 030 049 078 Nome do paciente | CHAR
+[x=281] 9 | ras_npront | N | 010 079 088 Numero do Prontuário | NUM
+[x=295] 10 ras_nomemae | S | 030 089 118 Nome da mãe do paciente | CHAR
+[x=310] 11 ras_logpcnte | N | 030 119 148 Identificação do logradouro de residencia do paciente | CHAR
+[x=324] 12 ras_numpcnte | N | 005 149 153 Número correspondente a residência do paciente | CHAR
+[x=339] 13 ras_cplpcnte | N | 010 154 163 Complemento do logradouro do paciente | CHAR
+[x=353] 14 ras_ceppcnte | S | 008 164 171 Código de Endereçamento Postal do logradouro do paciente | CHAR
+[x=375] 007 172 178 Código do Município (Cód. IBGE c/ dígito) do logradouro
+[x=382] 15 ras_munpcnte | S | CHAR
+[x=390] do paciente (caso não tenha DV colocar espaço na ultima posicao)
+[x=412] 16 ras_datanascim | S | 008 179 186 Data de nascimento do paciente (YYYYMMDD) | CHAR
+[x=426] 17 ras_sexopcnte | S | 001 187 187 Sexo do paciente (M = Masculino, F = Feminino) | CHAR
+[x=441] CHAR - obrigatorio
+[x=455] 01 BRANCA
+[x=470] 002 188 189 Raça/Cor do usuário - PORTARIA GM/MS Nº 344, DE 1º DE | 02 PRETA
+[x=477] 18 ras_raca | S
+[x=484] FEVEREIRO DE 2017 | 03 PARDA
+[x=499] 04 AMARELA
+[x=513] 05 INDIGENA
+[x=559] Atualizado em AGOSTO/2026 | 2
+===== PAGINA 3 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=147] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=161] CHAR - Obrigatorio - se o paciente
+[x=175] for maior de idade, pode conter o
+[x=190] 19 ras_nomeresp | S | 030 190 219 Nome do responsável pelo paciente | nome do paciente, se for menor,
+[x=204] pode conter o nome da mãe ou de
+[x=219] um outro responsavel
+[x=234] 003 220 222 Código da Nacionalidade de acordo com a Tabela do
+[x=241] 20 ras_nascpcnte | S | CHAR
+[x=248] Anexo VIII da PT/MS/SAS 205/96
+[x=263] 004 223 226 Etnia do usuário - Definido na PORTARIA SAS Nº 508, | CHAR - Obrigatorio somente se o
+[x=270] 21 ras_etnia | N
+[x=277] DE 28 DE SETEMBRO DE 2010. Anexo I. | campo raça/cor for 05 - Indígena
+[x=292] 22 ras_telefone | S | 011 227 237 Numero do telefone de contato do paciente | CHAR
+[x=306] 23 ras_celular | N | 011 238 248 Numero do telefone celular do paciente | CHAR
+[x=321] 002 249 250 Código do Motivo de Saída/Permanência - PORTARIA
+[x=328] 24 ras_motsaida | S | CHAR - obrigatório
+[x=335] N° 719, DE 28 DE DEZEMBRO DE 2007
+[x=350] 008 251 258 Data (AAMMDD) da ocorrência no caso de alta, transferencia ou
+[x=357] 25 ras_dtobitoalta | N | CHAR
+[x=364] óbito
+[x=379] 26 pap_cidp | S | 004 259 262 CID Principal | CHAR
+[x=393] 27 pap_cids1 | N | 004 263 266 CID Secundário 1 | CHAR
+[x=408] 28 pap_cids2 | N | 004 267 270 CID Secundário 2 | CHAR
+[x=422] 29 pap_cids3 | N | 004 271 274 CID Secundário 3 | CHAR
+[x=437] 30 ras_cidca | N | 004 275 278 CID Causas Associadas | CHAR
+[x=559] Atualizado em AGOSTO/2026 | 3
+===== PAGINA 4 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=63] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=92] CHAR - não obrigatorio - pode ser
+[x=107] BRANCOS
+[x=121] 01 Eletivo.
+[x=136] 02 Urgência.
+[x=150] 03 Acidente no local de trabalho ou a
+[x=157] 002 279 280 Carater do atendimento - PORTARIA N° 719, DE 28 DE
+[x=165] 31 ras_CARATE | N | serviço da empresa.
+[x=172] DEZEMBRO DE 2007.
+[x=179] 04 Acidente no trajeto para o trabalho.
+[x=194] 05 Outros tipos de Acidente de Trânsito.
+[x=208] 06 Outros tipos de Lesões e
+[x=223] Envenenamentos por agentes
+[x=237] químicos ou físicos
+[x=266] 01 - Demanda Espontânea
+[x=281] 02 - Atenção Básica
+[x=295] 03 - Serviço de Urgência
+[x=303] 32 ras_origempcn | S | 002 281 282 Codigo da Origem do Paciente
+[x=310] 04 - Outro CAPS
+[x=325] 05 - Hospital Dia
+[x=339] 06 - Hospital Psiquiátrico
+[x=354] S = SIM
+[x=361] 33 ras_cobertura_ESF | S | 001 283 283 Cobertura de Estatégia Saúde da Família? (S/N)
+[x=368] N = NÃO
+[x=383] 007 284 290 Codigo do estabelecimento da cobertura de ESF,
+[x=390] 34 ras_cnes_esd | N | NUM
+[x=397] informar apenas caso Cobertura ESF seja SIM
+[x=412] 35 ras_total_acoes | S | 005 291 295 Total de Ações (procedimentos) realizadas nesta Folha | NUM
+[x=430] 00 - Permanência
+[x=444] 01 - Continuidade do Acomp. em Outro
+[x=459] CAPS
+[x=473] 36 ras_dest_paciente | S | 002 296 297 Codigo do destino do paciente | 02 - Continuidade do Acomp. na Atenção
+[x=488] Básica
+[x=502] 03 - Alta
+[x=517] 04 - Óbito
+[x=559] Atualizado em AGOSTO/2026 | 4
+===== PAGINA 5 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=65] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=79] "RAS" - SIA/SUS
+[x=87] 37 ras_org | S | 003 298 300 Origem das Informações
+[x=94] "EXT" - OUTROS SISTEMAS
+[x=109] S = SIM
+[x=116] 38 ras_situacao_rua | S | 001 301 301 Usuario encontra-se em situação de rua (S/N)
+[x=123] N = NÃO
+[x=138] S = SIM
+[x=145] 39 ras_usu_droga | S | 001 302 302 É usuário de drogas (S/N)
+[x=152] N = NÃO
+[x=167] A = ALCOOL
+[x=179] 003 303 305 Tipos de drogas caso seja usuario = S, possibilitando os 3 codigos | C = CRACK
+[x=187] 40 ras_usu_tipo_droga | N
+[x=194] possiveis simultaneamente | O = OUTROS
+[x=210] *Obrigatório caso a linha 39 seja "S" (Sim).
+[x=221] 41 ras_autorizacao | S | 013 306 318 Número da autorizacao para realização do procedimento | CHAR
+[x=235] 42 ras_bairro | N | 030 319 348 Bairro do paciente | CHAR
+[x=250] 43 ras_cod_logradouro | N | 003 349 351 Código do Logradouro do Paciente | CHAR
+[x=265] 44 ras_email | N | 040 352 391 E-mail do paciente | CHAR
+[x=279] CHAR
+[x=290] 45 ras_cpfpct | N | 011 392 402 CPF do Paciente | *Caso não tenha, colocar zeros
+[x=304] *Caso preenchido, colocar zeros na coluna CNS
+[x=315] S = SIM
+[x=322] 46 ras_pct_sem_cpf_rgc | N | 001 403 403 Paciente sem CPF / Registro Civil
+[x=330] N = NÃO
+[x=344] 47 ras_filler | N | 004 404 407 reservado | CHAR - deve conter brancos
+[x=359] 002 408 409 Correspondente aos caracteres CR - CHR(13) + LF - CHR(10), do
+[x=366] 48 as_fim | S | CHAR
+[x=373] padrão ASCII (.TXT), indicando fim do cabeçalho
+[x=559] Atualizado em AGOSTO/2026 | 5
+===== PAGINA 6 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=130] Ações do Atendimento Psicossocial - REGISTRO DETALHE - codigo Linha = 16
+[x=145] Seq | Nome | Obr Tam Ini | Fim | Descrição | Preenchimento
+[x=159] CHAR - Obrigatorio
+[x=167] 002 001 002 Código da linha da produção detalhe das Ações da
+[x=174] 1 | ras_codlinha_ad_acoes | S | 16=Atenção Psicossocial
+[x=181] Atenção Psicossocial = 16
+[x=188] (PROCEDIMENTO)
+[x=203] 2 | ras_coduf | S | 002 003 004 Código da Unidade da Federação (IBGE) | CHAR
+[x=217] 3 | ras_cmp | S | 006 005 010 Ano e mês da produção no formato (AAAAMM) | CHAR
+[x=232] 007 011 017 Código da Unidade Prestadora de Serviços (c/ dígito
+[x=239] 4 | ras_codcnes | S | CHAR
+[x=247] verificador)
+[x=261] CHAR
+[x=274] 5 | ras_cnspct | N | 015 018 032 Cartão Nacional de Saúde Paciente
+[x=278] *Caso não tenha, colocar zeros
+[x=290] *Caso preenchido, colocar zeros na coluna CPF
+[x=301] 6 | ras_dtiinval | S | 008 033 040 Data (YYYYMMDD) inicial da validade | CHAR
+[x=315] 010 041 050 Codigo SIGTAP da Ação (Procedimento) realizado - com
+[x=323] 7 | ras_acao | S | CHAR
+[x=330] zeros a esquerda
+[x=344] 8 | ras_cbo | N | 006 051 056 Codigo CBOS do Executante da Ação | CHAR
+[x=359] 9 | ras_cns | N | 015 057 071 Numero do CNS do Executante | CHAR
+[x=373] 10 ras_dtexec | N | 008 072 079 Data (YYYYMMDD) da execução da ação | CHAR
+[x=388] 11 ras_srv | N | 003 080 082 Codigo do Serviço | CHAR
+[x=403] 12 ras_class | N | 003 083 085 Codigo da Classificação | CHAR
+[x=417] 13 ras_qtd | S | 006 086 091 Quantidade Realizada | NUM
+[x=432] "RAS" - SIA/SUS
+[x=439] 14 ras_org | S | 003 092 094 Origem das Informações
+[x=446] "EXT" - OUTROS SISTEMAS
+[x=461] 15 ras_local_realizacao | S | 001 095 095 Local de realização do exame | [C]-Caps ou [T]-Territorio
+[x=475] CHAR
+[x=486] 16 ras_cpfpct | N | 011 096 106 CPF do Paciente | *Caso não tenha, colocar zeros
+[x=500] *Caso preenchido, colocar zeros na coluna CNS
+[x=511] 17 ras_filler | N | 004 107 110 reservado | CHAR - deve conter brancos
+[x=559] Atualizado em AGOSTO/2026 | 6
+===== PAGINA 7 (dir=(0.0, -1.0)) =====
+[x=25] RAAS - SIA - layout
+[x=81] 002 111 112 Correspondente aos caracteres CR - CHR(13) + LF - CHR(10), do
+[x=88] 18 ras_fim | S | CHAR
+[x=96] padrão ASCII (.TXT), indicando fim do cabeçalho
+[x=183] OBS - Calculo do campo de controle:
+[x=197] 1) Somar o codigo de todos os procedimentos + quantidade da linha = 16
+[x=212] 2) Somar o codigo CNES + CNS do paciente da linha = 15
+[x=226] 3) Somar os dois sub-totais acima
+[x=241] 4) Obter o resto da divisão do resultado acima por 1111
+[x=256] 5) Somar 1111 ao resto da divisão acima
+[x=299] ALTERAÇÕES:
+[x=328] Página 2:
+[x=343] 1) Alteração na coluna Preenchimento na Sequencia 5
+[x=372] Página 4:
+[x=386] 1) Alteração na coluna Preenchimento na Sequencia 32
+[x=401] 2) Alteração na coluna Preenchimento na Sequencia 36
+[x=430] Página 5:
+[x=444] 1) Alteração na coluna Preenchimento na Sequencia 45
+[x=473] Página 6:
+[x=488] 1) Alteração na coluna Preenchimento na Sequencia 5
+[x=502] 2) Alteração na coluna Preenchimento na Sequencia 16
+[x=559] Atualizado em AGOSTO/2026 | 7

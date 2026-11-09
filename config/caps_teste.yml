@@ -1,0 +1,50 @@
+# Unidade FICTÍCIA, usada com o banco simulado. Copie para criar uma unidade real.
+unidade: caps_teste
+cnes: "9999990"
+uf_ibge: "22"
+orgao_responsavel: "CAPS FICTICIO"
+sigla: "CAPSFI"
+cnpj: "00000000000000"
+destino_nome: "SECRETARIA FICTICIA"
+destino_indicador: "M"  # Confirmar com a FMS: reais têm M e E.
+
+bpa:
+  versao_sistema: "SIMULADO"
+  org: "EXT"  # Pendente de confirmação da FMS.
+  # Procedimentos com instrumentos 01 e 02 no SIGTAP: um só por competência.
+  instrumento_quando_ambos: "I"
+  instrumento_por_procedimento: {}  # Exceções: {"0301080143": "C"}
+  # Matriciamento conta 1 por usuário (guia da SMS de Porto Alegre, 2024; confirmar com a FMS).
+  contagem_por_usuario: ["0301080305", "0301080399", "0301080453"]
+  carater_padrao: "01"  # Eletivo. O PEC não registra; confirmar com a FMS.
+  servico_classificacao_preferida: [["115", "002"]]
+  nacionalidade_padrao: "010"  # Brasileira para todos: decisão do responsável.
+  # INE: true na Atenção Primária (eSF, eAP, eSB, Consultório na Rua, eMulti), onde é obrigatório.
+  # false fora dela (CAPS, CEO, policlínica, hospital): o campo fica em branco.
+  preenche_ine: false
+
+raas:
+  versao_sistema: "03.01"
+  versao_bdsia: "202610a"
+  org_linha_15: "EXT"  # Pendente de confirmação da FMS.
+  org_linha_16: "EXT"  # Decisão do responsável; pendente de confirmação da FMS.
+  origem_padrao: "01"  # Demanda espontânea: decisão do responsável; o PEC não tem 02 a 06.
+  # Códigos das Portarias SAS 719/2007 e 384/2010, em 2 posições. Confirmar com a FMS.
+  # 21 permanência por características da doença; 31 transferência; 18 alta por outros motivos; 41 óbito.
+  motivo_saida_por_destino: {"00": "21", "01": "31", "03": "18", "04": "41"}
+  classificacao_preferida: "002"  # Atendimento psicossocial (SIGTAP, serviço 115).
+  local_por_descricao: {"UBS": "C", "RUA": "T"}  # Ajustar à lista real de tb_dim_local_atendimento.
+  local_atividade_coletiva: "C"
+  siglas_equipe_esf: ["ESF"]  # Confirmar em tb_tipo_equipe no banco real.
+  nacionalidade_padrao: "010"  # Brasileira para todos: decisão do responsável.
+
+layout_overrides:
+  raas:
+    "01":
+      # Segue o PDF atual (159). Arquivos reais antigos têm 146, com CR+LF.
+      # Só o teste de importação no RAAS3 decide.
+      tamanho_total: 159
+    "15":
+      campos:
+        # CAPS não emite autorização. Só as ações com atributo 036 no SIGTAP continuam bloqueando.
+        ras_autorizacao: {obrigatorio: false}

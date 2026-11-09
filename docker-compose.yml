@@ -1,0 +1,19 @@
+# PostgreSQL de TESTE com esquema SIMULADO e dados 100% fictícios.
+# Não aponte este arquivo para o banco real do PEC.
+# Instruções: docs/banco_simulado.md
+services:
+  pec-simulado:
+    image: postgres:16.4-alpine
+    container_name: pec_simulado
+    environment:
+      POSTGRES_DB: pec_simulado
+      POSTGRES_USER: simulado
+      POSTGRES_PASSWORD: simulado
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pec_simulado_dados:/var/lib/postgresql/data
+      - ./db_simulado:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pec_simulado_dados:

@@ -1,0 +1,295 @@
+===== PAGINA 1 =====
+                                                               BPA (Boletim de Produção Ambulatorial) - CABEÇALHO
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+ 1      cbc-hdr                 002    001    002   NUM      01    Indicador de linha do Header
+ 2      Cbc-hdr                 005    003    007    ALFA   #BPA#  Indicador de início do cabeçalho
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 3     cbc-mvm               006    008    013   NUM    Brancos  Ano e mês de Processamento da produção.
+                                                                                                                Formato AAAAMM
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 4       cbc-lin                  006    014    019   NUM     Zeros  Número de linhas do BPA gravadas.
+                                                                                                                                 Adicionar zeros à esquerda.
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 5       cbc-flh                 006    020    025   NUM     Zeros  Quantidades de folhas de BPA gravadas.
+                                                                                                                                 Adicionar zeros à esquerda.
+
+ 6       cbc-smt-vrf              004    026    029   NUM     Zeros  Campo de controle.DOMÍNIO [1111..2221]      Veja observação no final deste arquivo.
+
+                                                          Nome do órgãog   de origemg    responsávelp        pelap         Adicionar espaçop ç em branco a direita até completarp
+ 77       cbc-rspb                     030030    030030    059059    ALFAALFA   BBrancos
+                                                                             informação.                                          total caracteres.
+                                                                                     Sigla do órgão de origem responsável pela       Adicionar espaço em branco a direita até completar
+ 8       cbc-sgl                 006    060    065    ALFA   Brancos
+                                                                                      digitação.                                            total caracteres.
+                                                                 CGC/CPF do prestador ou do órgão público
+                                                                             responsável pela informação, conforme cadastro O campo deverá ser preenchido apenas com números. 9       cbc-cgccpf              014    066    079   NUM     Zeros
+                                                                    na Receita Federal.                              Adicionar zeros à esquerda.
+
+                                                                                                                                 Adicionar espaço em branco a direita até completar
+ 10      cbc-dst                 040    080    119    ALFA   Brancos Nome do órgão de saúde destino do arquivo.
+                                                                                                                                                   total caracteres.
+                                                                                                          E - Estadual
+ 11      cbc-dst-in               001    120    120    ALFA     M/E   Indicador do órgão destino:
+                                                                                M - Municipal
+
+                                                                         Versão do sistema, informação livre, pode       Adicionar espaço em branco a direita até completar
+ 12      cbc_versao              010    121    130    ALFA
+                                                                               conter qualquer letra e numero.                    total caracteres.
+
+                                                                         Correspondente aos caracteres CR - CHR(13) +
+ 13      cbc-fim                 002    131    132    ALFA            LF - CHR(10), do padrão ASCII (.TXT),
+                                                                              indicando fim do cabeçalho.
+
+
+                                                                   BPA-C (Boletim de Produção Ambulatorial CONSOLIDADO)
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+
+ 1      prd ident               002    001    002   NUM      02    Identificação de linha de produção BPA C     O campo deverá ser preenchido apenas com números
+===== PAGINA 2 =====
+                                         Layout da interface texto do BPA e do SIA - Layout INTERNO
+
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+
+                                                                         Código do CNES. A última posição à direita é o  O campo deverá ser preenchido apenas com números.
+ 2      prd-cnes           X   007    003    009   NUM    Brancos
+                                                                                         dígito verificador.                               Adicionar zeros à esquerda.
+
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 3      prd-cmp           X   006    010    015   NUM    Brancos  Competência de realização do procedimento.
+                                                                                                                Formato AAAAMM
+
+                                                                                                                     Código conforme a Classificação Brasileira de
+ 4      Prd_cbo                006    016    021    ALFA   Brancos  Código do CBO do profissional
+                                                                                                               Ocupações (CBO)
+
+ 5       prd-flh            X   003    022    024   NUM     Zeros  Número da folha do BPA. Domínio [001..999]    Adicionar zeros à esquerda de um inteiro.
+
+                                                               Número sequencial da linha dentro da folha do
+ 6      prd-seq                 002    025    026   NUM     Zeros                                                   Adicionar zeros à esquerda de um inteiro.
+                                                                        BPA. Domínio [01..20]
+
+                                                                         Código do procedimento ambulatorial. A última  O campo deverá ser preenchido apenas com números.
+ 7      prd-pa                  010    027    036   NUM     Zeros
+                                                                              posição à direita é o dígito verificador.           Adicionar zeros à esquerda.
+
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 8       prd-ldade               003    037    039   NUM     Zeros  Idade (0 a 130 anos)
+                                                                                                                                 Adicionar zeros à esquerda.
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 9       prd-qt                  006    040    045   NUM     Zeros  Quantidade de procedimentos produzidos.
+                                                                                                                                 Adicionar zeros à esquerda de um inteiro.
+
+                                                                                                                    "BPA" -SIA/SUS
+                                                                                                                             "PNI" -PROG. NAC. DE IMUNIZAÇÕES
+                                                                                                                              "SIE" –SIGAE
+                                                                                                                            "SIB" –SIGAB
+ 10      prd-org                 003    046    048    ALFA           Origem das informações:
+                                                                                                                   "MIN" -MATERNO INFANTIL
+                                                                                                       "PAC"-PROGRAMA AÇÃO COMUNITÁRIA
+                                                                                                              "SCL"-SISCOLO
+                                                                                                         "EXT"-OUTROS SISTEMAS
+                                                                        Corresponde aos caracteres CR + CHR(13) + LF - 11      prd-fim                 002    049    050
+                                                                       CHR(10), do código ASCII(TXT)
+
+                                                                     BPA-I (Boletim de Produção Ambulatorial INDIVIDUALIZADA)
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+
+ 1       prd-ident               002    001    002   NUM      03    Identificação de linha de produção BPA-I      O campo deverá ser preenchido apenas com números.
+===== PAGINA 3 =====
+                                         Layout da interface texto do BPA e do SIA - Layout INTERNO
+
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+
+                                                                         Código do CNES. A última posição à direita é o  O campo deverá ser preenchido apenas com números.
+ 2      prd-cnes           X   007    003    009   NUM    Brancos
+                                                                                         dígito verificador.                               Adicionar zeros à esquerda.
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 3      prd-cmp           X   006    010    015   NUM    Brancos  Competência de realização do procedimento.
+                                                                                                                Formato AAAAMM
+
+                                                               Número do CNS do Profissional com dígito
+ 4      Prd_cnsmed        X   015    016    030   NUM    Brancos                                 O campo deverá ser preenchido apenas com números.
+                                                                                       verificador válido
+
+                                                                                                                     Código conforme a Classificação Brasileira de
+ 5      Prd_cbo           X   006    031    036    ALFA   Brancos  Código do CBO do profissional
+                                                                                                               Ocupações (CBO)
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 6      Prd_dtaten              008    037    044   NUM    Brancos  Data de atendimento
+                                                                                                                Formato AAAAMMDD
+
+ 7       prd-flh            X   003    045    047   NUM     Zeros  Número da folha do BPA. Domínio [001..999]    Adicionar zeros à esquerda de um inteiro.
+
+                                                               Número sequencial da linha dentro da folha do 8      prd-seq                 002    048    049   NUM     Zeros                                                   Adicionar zeros à esquerda de um inteiro.
+                                                                BPABPA. DomínioDomínio [01[01..99]99]
+                                                                         Código do procedimento ambulatorial. A última 9      prd-pa                  010    050    059   NUM     Zeros                                                   Adicionar zeros à esquerda.
+                                                                              posição à direita é o dígito verificador.
+                                                                                                                             Este campo é obrigatório quando o procedimento
+ 10      Prd-cnspac              015    060    074   NUM    Brancos  CNS do paciente com dígito verificador válido    informado exigir e deverá ser preenchido apenas com
+                                                                                                                 números.
+                                                                                M - Masculino
+ 11      Prd-sexo                001    075    075    ALFA   M ou F  Sexo do paciente
+                                                                                                                     F - Feminino
+
+ 12      Prd-ibge                006    076    081   NUM    Brancos  Código IBGE do município de residência        Quando preenchido, deverá ser apenas com números.
+
+ 13      Prd-cid                 004    082    085    ALFA   Brancos  CID-10
+
+                                                                                     O campo deverá ser preenchido apenas com números.
+ 14      prd-ldade               003     86     88   NUM     Zeros  Idade (0 a 130 anos)
+                                                                                                                                 Adicionar zeros à esquerda.
+
+ 15      prd-qt                  006     89     94   NUM     Zeros  Quantidade de procedimentos produzidos.       Adicionar zeros à esquerda de um inteiro.
+                                                                                                       Quando preenchido, deverá ser apenas com números.
+ 16      Prd-caten               002     95     96   NUM    Brancos  Caracter de atendimento
+                                                                                                                                 Adicionar zeros à esquerda.
+
+ 17      Prd-naut                013     97    109   NUM    Brancos  Numero da Autorização do estabelecimento     Quando preenchido, deverá ser apenas com números.
+===== PAGINA 4 =====
+                                         Layout da interface texto do BPA e do SIA - Layout INTERNO
+
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+
+                                                                                                                    "BPA" -SIA/SUS
+                                                                                                                             "PNI" -PROG. NAC. DE IMUNIZAÇÕES
+                                                                                                                              "SIE" –SIGAE
+                                                                                                                            "SIB" –SIGAB
+ 18      prd-org                 003    110    112    ALFA           Origem das informações:
+                                                                                                                   "MIN" -MATERNO INFANTIL
+                                                                                                       "PAC"-PROGRAMA AÇÃO COMUNITÁRIA
+                                                                                                              "SCL"-SISCOLO
+                                                                                                         "EXT"-OUTROS SISTEMAS
+                                                          Nome completo do paciente.                     Adicionar espaço em branco a direita até completar 19     prd-nmpac              030    113    142    ALFA   Brancos
+                                                                         Sequência de caracteres alfanuméricos            total caracteres.
+ 20      prd-dtnasc              008    143    150   NUM    Brancos  Data de nascimento do paciente               Formato AAAAMMDD
+
+                                                                                                          01 Branca
+                                                                                                          02 Preta
+                                                                                                          03 Parda
+ 21      prd-raca             x   002    151    152   NUM    Brancos  Raça/Cor do paciente                       04 Amarela
+                                                                                                          0505 IndígenaIndígena
+                                                                                                          99 Sem informação
+                                                                                                       Quando preenchido, deverá conter apenas números.
+
+                                                                                                                                 Definido na PORTARIA SAS Nº 508, DE 28 DE
+                                                                                                SETEMBRO DE 2010. Anexo I.
+                                                                                                                       Preencher somente se o campo raça/cor for 05 -
+ 22      prd-etnia               004    153    156   NUM    Brancos  Etnia do paciente                               Indígena.
+                                                                                                  A partir da competência Out/2010. preencher com
+                                                                                                                       brancos caso a raça/cor for diferente de 05 ou
+                                                                                                                    competência anterior a Out/2010.
+
+ 23      prd-nac                 003    157    159   NUM    Brancos  Nacionalidade do paciente                  Quando preenchido, deverá conter apenas números.
+
+                                                                                                                             Este campo  é  obrigatório quando  o  procedimento
+ 24      prd_srv                 003    160    162   NUM    Brancos  Código do Serviço                            informado exigir e deverá ser preenchido apenas com
+                                                                                                                 números.
+                                                                                                                             Este campo  é  obrigatório quando  o  procedimento
+ 25       prd_clf                 003    163    165   NUM    Brancos  Código da Classificação                       informado exigir e deverá ser preenchido apenas com
+                                                                                                                 números.
+
+ 26     prd_equipe_Seq          008    166    173   NUM    Brancos  Código da Sequencia da Equipe              Quando preenchido, deverá conter apenas números.
+
+ 27      prd_equipe_Area         004    174    177   NUM    Brancos  Código da Area da Equipe                   Quando preenchido, deverá conter apenas números.
+
+                                                                         Código do CNPJ, conforme cadastro na Receita
+ 28      prd_cnpj                014    178    191   NUM    Brancos  Federal da empresa que realizou a manutenção  Quando preenchido, deverá conter apenas números.
+                                                                    ou adaptação da OPM.
+
+ 29      prd cep pcnte           008    192    199   NUM    Brancos  Código CEP paciente                       Quando preenchido deverá conter apenas números
+===== PAGINA 5 =====
+                                            Layout da interface texto do BPA e do SIA - Layout INTERNO
+
+
+
+                                           Posição
+   Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                                  Ini    Fim
+
+    30      prd_lograd_pcnte         003    200    202   NUM    Brancos  Código logradouro paciente                 Quando preenchido, deverá conter apenas números.
+
+                                                                                                                                      Adicionar espaço em branco a direita até completar
+    31      prd_end_pcnte           030    203    232    ALFA   Brancos  Endereço do paciente
+                                                                                                                                                         total caracteres.
+                                                                                                                                      Adicionar espaço em branco a direita até completar
+    32      prd_compl_pcnte         010    233    242    ALFA   Brancos  Complemento do endereço do paciente
+                                                                                                                                                         total caracteres.
+                                                                                                                                      Adicionar espaço em branco a direita até completar
+    33     prd_num_pcnte          005    243    247    ALFA   SN / 00  Número do endereço do paciente
+                                                                                                                                                         total caracteres.
+                                                                                                                                      Adicionar espaço em branco a direita até completar
+    34      prd_bairro_pcnte         030    248    277    ALFA   Brancos  Bairro do endereço do paciente
+                                                                                                                                                         total caracteres.
+                                                                                                           Quando preenchido, deverá conter apenas números.
+    35      prd_ddtel_pcnte          011    278    288   NUM    Brancos  Telefone do paciente                       Senão preencher com branco a direita até completar
+                                                                                                                                                         total caracteres.
+                                                                                                                                      Adicionar espaço em branco a direita até completar
+    36      prd_email_pcnte         040    289    328    ALFA   Brancos  E-mail do paciente
+                                                                                                                                                         total caracteres.
+                                                                                                           QuandoQ      preenchido,p              , deverá ser apenasp    com números.
+    37      prd_ine            X   010    329    338   NUM    Brancos  Indentificação nacional de equipes               Adicionar zeros à esquerda.
+                                                                                                                                             Apartir da competência 08/2015
+                                                                                                                                 Este campo é obrigatório quando o procedimento
+    38      prd_cpf_pcnte           011    339    349   NUM    Brancos  CPF do indivíduo                             informado exigir e deverá ser preenchido apenas com
+                                                                                                                     números.
+                                                                                                           Quando preenchido, deverão ser utilizadas apenas as
+                                                                                                                        opções "N" (que equivale a "Não") ou "S" (que equivale
+    38      prd_situacao_rua         001    350    350    ALFA   N ou S  Pessoa em situação de Rua                   a "Sim"). Caso não tenha informação a ser registrada,
+                                                                                                                                     deixar espaço em branco. Obs.: Válido a partir da
+                                                                                                                        competência 12/2024.
+                                                                                                           Quando preenchido, deverão ser utilizadas apenas as
+                                                                                                                        opções "N" (que equivale a "Não") ou "S" (que equivale
+    39     prd_sem_cpf            001    351    351    ALFA   N ou S  Pessoa sem CPF/Registro Civil                a "Sim"). Caso não tenha informação a ser registrada,
+                                                                                                                                     deixar espaço em branco. Obs.: Válido a partir da
+                                                                                                                        competência 07/2026.
+                                                                             Corresponde aos caracteres CR + CHR(13) + LF -    40      prd-fim                 002    352    353
+                                                                            CHR(10), do código ASCII(TXT)
+
+
+
+Observação
+              Calculo do campo de controle:
+             1) Somar o codigo de todos os procedimentos + quantidade.
+             2) Obter o resto da divisão do resultado acima por 1111.
+             3) Somar 1111 ao resto da divisão acima.
+===== PAGINA 6 =====
+                                         Layout da interface texto do BPA e do SIA - Layout INTERNO
+
+
+
+                                       Posição
+Seq        Nome      Obr Tam              Formato  Default                 Descrição                              Preenchimento
+                                             Ini    Fim
+          1) O campo não pode ser editado pelo usuário.
+          2) Deve-se identificar o paciente por apenas um documento: ou o CPF ou o CNS. Sendo assim, se informado o CPF, não informar o CNS e vice-versa".
