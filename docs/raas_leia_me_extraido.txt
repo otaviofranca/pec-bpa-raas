@@ -1,0 +1,132 @@
+===== PAGINA 1 =====
+                                                                          Page 1 of 2
+
+
+
+
+
+ ************************************************************************************************
+ * RAAS - Registro das Ações Ambulatoriais de Saúde                                             *
+ *                                                                                              *
+ * DATASUS-RJ - Para suporte ao sistema:                                                        *
+ *                                                                                              *
+ *              Secretaria Estadual de Saúde: encaminhar dúvida ou sugestão para e-mail         *
+ *              informado.                                                                      *
+ *                                                                                              *
+ *              Secretaria Municipal de Saúde: solicitamos que seu questionamento seja remetido *
+ *              a sua Secretaria de Estado da Saúde (ou Regional de Saúde) para realização do   *
+ *              apoio técnico solicitado, conforme previsto no inciso IX do Art.7, III e XI do  *
+ *              Art.17 e X do Art. 18 da Lei 8080/90.                                           *
+ *                                                                                              *
+ *              Estabelecimento de Saúde: solicitamos que seu questionamento seja remetido a sua*
+ *              Secretaria de Saúde gestora para realização do apoio técnico solicitado,        *
+ *              conforme previsto no inciso IX do Art.7, III e XI do Art.17 e X do Art. 18 da   *
+ *              Lei 8080/90. Para consultar seu respectivo gestor de saúde, acesse o endereço   *
+ *              eletrônico: http://cnes.saude.gov.br e consulte seu estabelecimento de saúde.   *
+ *              A informação de gestão, consta na seção identificação.                          *
+ *                                                                                              *
+ *              Atenção: O telefone e e-mail de contato das referências técnicas nas Secretarias*
+ *              de Saúde podem ser obtidos no endereço eletrônico:                              *
+ *              http://cnes2.datasus.gov.br/Cad_Gestor_Listar.asp                               *
+ *                                                                                              *
+ ************************************************************************************************
+
+                                         ================
+                                           VERSAO 03.01
+                                         ================
+
+                                                                       DATA DA VERSAO : 06/11/2026
+
+ ATUALIZAÇÕES:
+
+ 01) ACERTO NA CRÍTICA DE ETNIA
+
+ ------------------------------------------------------------------------------------------------
+                                         ================
+                                           VERSAO 03.00
+                                         ================
+
+                                                                       DATA DA VERSAO : 05/11/2026
+
+
+    A T E N Ç Ã O!!!
+    ----------------
+
+ -> ESTA VERSÃO CRIA UM BANCO DE DADOS VAZIO!!!
+ -> AO INSTALAR NOVAMENTE, IRÁ PERDER TODOS OS DADOS DO BANCO DE DADOS!!!
+
+    Esta é a versão de PRODUÇÃO do RAAS.
+
+ -> AO INSTALAR O RAAS - VERSÃO 03.00, ABRIRÁ UMA TELA DE BOAS-VINDAS, EXPLICANDO RESUMIDAMENTE
+    OS PRÓXIMOS PASSOS.
+
+ -> O USUÁRIO PODERÁ IMPORTAR OS DADOS DE GESTOR, PACIENTE E PROFISSIONAL DA VERSAO ANTERIOR.
+
+ -> CASO O USUÁRIO ESCOLHA IMPORTAR ESSES DADOS, ABRIRÁ A TELA DE IMPORTAÇÃO PARA INDICAR O
+    BANCO DE DADOS ANTERIOR.
+
+ -> CASO O USUÁRIO ESCOLHA NÃO IMPORTAR ESSES DADOS, TERÁ QUE CADASTRAR O GESTOR PARA COMEÇAR A
+    UTILIZAR O SISTEMA.
+
+ -> SERÁ PERMITIDO APENAS UM CADASTRO DE GESTOR POR SISTEMA.
+
+ -> AO FINALIZAR O CADASTRO DE GESTOR, O SISTEMA HABILITARÁ O RESTANTE DOS MENUS.
+
+ -> ESTA VERSÃO ESTÁ COM O KITSIA ATUALIZADO NA COMPETÊNCIA 10/2026.
+
+ -> O RAAS TERÁ DOIS BANCOS DE DADOS A PARTIR DESSA VERSÃO, UM BANCO DE DADOS PARA GUARDAR O
+    MOVIMENTO DOS ATENDIMENTOS E OUTRO PARA AS TABELAS DO KITSIA.
+
+
+ 01) TELA PRINCIPAL DO SISTEMA
+
+    -> BOTÕES NA PARTE SUPERIOR COMO FORMA DE ATALHO AS TELAS.
+
+ 02) CADASTRO DE ATENDIMENTO PSICOSSOCIAL
+
+
+
+ftp://arpoador.datasus.gov.br/siasus/raas/raas_leiame.txt                              08/11/2026
+===== PAGINA 2 =====
+                                                                          Page 2 of 2
+
+
+
+
+
+    -> O PACIENTE PODE SER CADASTRADO JUNTO AO CADASTRO DO ATENDIMENTO.
+
+    -> O SISTEMA DÁ A POSSIBILIDADE DE SER CADASTRADO ISOLADAMENTE.
+
+    -> A TELA ESTÁ DIVIDIDA EM ABAS:
+       . IDENTIFICAÇÃO DO PACIENTE
+       . IDENTIFICAÇÃO DO ATENDIMENTO
+       . PROCEDIMENTOS REALIZADOS
+
+    -> AS INFORMAÇÕES SOBRE A ALTA DO PACIENTE ESTÁ NA ABA IDENTIFICAÇÃO DO ATENDIMENTO.
+
+    -> O ERRO, CASO EXISTA PENDÊNCIA, PODERÁ SER CONSULTADO NO BOTÃO DE PENDÊNCIA.
+
+ 03) ANTES DE EXPORTAR O ARQUIVO PARA ENVIAR AO SIASUS, TERÁ QUE VERIFICAR A PENDÊNCIA.
+     ISSO PERMITE CORRIGIR OS ERROS SEM GERAR O ARQUIVO.
+     A VERIFICAÇÃO DE PENDÊNCIA É POR COMPETÊNCIA DO MOVIMENTO.
+
+ 04) NÃO EXISTE MAIS A OPÇÃO DE NOVA COMPETÊNCIA. PARA TRABALHAR COM UMA DETERMINADA COMPETÊNCIA
+     DO MOVIMENTO, BASTA IMPORTAR O KITSIA.
+
+ 05) OS DADOS DO KITSIA SERÃO GUARDADOS NO BANCO DE DADOS DBRAASTAB.FDB
+
+ 06) A VERSÃO 3.0 PODERÁ IMPORTAR O ARQUIVO DA VERSÃO 02.35. ESSA OPÇÃO ESTÁ NO MENU:
+     OPERACIONAL - IMPORTAR - ARQUIVO RAAS OU NO BOTÃO NA TELA PRINCIPAL: IMPORTAR ARQ. RAAS
+
+
+ Obs: O banco de dados  do  RAAS  "antigo"  está  intacto.
+      Qualquer  consulta a respeito das competencias anteriores deve ser realizada nele.
+
+ ------------------------------------------------------------------------------------------------
+
+
+
+
+
+ftp://arpoador.datasus.gov.br/siasus/raas/raas_leiame.txt                              08/11/2026

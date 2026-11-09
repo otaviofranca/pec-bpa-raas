@@ -1,0 +1,59 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dados reais (LGPD): nunca versionar
+referencia_real/
+saida/
+entrada/
+dados/cnes/
+
+# Repositório externo, com Git próprio
+esus-mapeamento-sql/
+
+# Arquivos de produção do BPA/RAAS (PAxxxxxx.mmm, AAxxxxxx.mmm)
+*.JAN
+*.FEV
+*.MAR
+*.ABR
+*.MAI
+*.JUN
+*.JUL
+*.AGO
+*.SET
+*.OUT
+*.NOV
+*.DEZ
+*.jan
+*.fev
+*.mar
+*.abr
+*.mai
+*.jun
+*.jul
+*.ago
+*.set
+*.out
+*.nov
+*.dez
+
+# Relatórios impressos dos sistemas oficiais (podem conter dados pessoais)
+*.PRN
+*.prn
+*.xps
+*.XPS
+
+# CSVs de dados: tabelas auxiliares sem dado pessoal devem ser liberadas
+# uma a uma, com exceção explícita (!caminho/arquivo.csv)
+*.csv
+
+# Saída da inspeção do banco (pode revelar estrutura interna da unidade)
+inspecao_banco*.txt
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

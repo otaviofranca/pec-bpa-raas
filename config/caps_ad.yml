@@ -1,0 +1,74 @@
+# CAPS AD II de Teresina. Dados da ficha do CNES de 09/11/2026.
+unidade: caps_ad
+cnes: "3788032"
+uf_ibge: "22"
+orgao_responsavel: "CAPS ALCOOL E DROGA"  # Nome fantasia do CNES passa de 30 caracteres; usado o subtipo.
+sigla: "CAPSAD"
+cnpj: "05522917001737"
+destino_nome: "SECRETARIA ESTADUAL DO PIAUI"  # Informado pelo responsável.
+destino_indicador: "E"
+sigtap_automatico: true  # A cada execução, baixa a tabela SIGTAP da competência se houver versão nova.
+conferir_cnes: true  # Confere profissional, CBO e serviço com a última base salva; só gera avisos.
+municipio_ibge: "221100"  # Teresina, usado por tools/atualiza_cnes.py para localizar a unidade.
+
+# Só estes procedimentos entram nos arquivos. Os demais ficam de fora e aparecem como aviso no relatório.
+# Retire esta lista para aceitar todos os procedimentos do SIGTAP.
+procedimentos_permitidos:
+  # BPA-I
+  - "0301080232"  # Acolhimento inicial por CAPS
+  # BPA-C
+  - "0301080259"  # Ações de articulação de redes intra e intersetoriais
+  - "0301080267"  # Fortalecimento do protagonismo de usuários de CAPS e seus familiares
+  - "0301080305"  # Matriciamento de equipes da Atenção Básica
+  - "0301080313"  # Ações de redução de danos
+  - "0301080321"  # Acompanhamento de Serviço Residencial Terapêutico por CAPS
+  - "0301080330"  # Apoio a Serviço Residencial de caráter transitório por CAPS
+  - "0301080399"  # Matriciamento de equipes da urgência e emergência e dos serviços hospitalares
+  # RAAS-PSI
+  - "0301080208"  # Atendimento individual em CAPS
+  - "0301080216"  # Atendimento em grupo em CAPS
+  - "0301080224"  # Atendimento familiar em CAPS
+  - "0301080240"  # Atendimento domiciliar em CAPS
+  - "0301080275"  # Práticas corporais em CAPS
+  - "0301080194"  # Acolhimento diurno em CAPS
+  - "0301080283"  # Práticas expressivas e comunicativas
+  - "0301080291"  # Atenção às situações de crise
+  - "0301080348"  # Ações de reabilitação psicossocial
+  - "0301080356"  # Promoção de contratualidade no território
+  # De fora por serem de CAPS III: 0301080038 (terceiro turno) e 0301080020 (acolhimento noturno).
+
+bpa:
+  versao_sistema: "05.00"
+  org: "EXT"  # Pendente de confirmação da FMS.
+  instrumento_quando_ambos: "I"
+  # Aceitam BPA-C e BPA-I no SIGTAP; a lista do serviço usa BPA-C.
+  instrumento_por_procedimento: {"0301080313": "C", "0301080321": "C"}
+  # Matriciamento conta 1 por usuário (guia da SMS de Porto Alegre, 2024; confirmar com a FMS).
+  contagem_por_usuario: ["0301080305", "0301080399"]
+  carater_padrao: "01"  # Eletivo. O PEC não registra; confirmar com a FMS.
+  servico_classificacao_preferida: [["115", "002"]]
+  nacionalidade_padrao: "010"  # Brasileira para todos: decisão do responsável.
+  preenche_ine: false  # CAPS não pertence à Atenção Primária: campo em branco.
+
+raas:
+  versao_sistema: "03.01"
+  versao_bdsia: "auto"  # Última revisão publicada pelo DATASUS para a competência.
+  org_linha_15: "EXT"  # Pendente de confirmação da FMS.
+  org_linha_16: "EXT"  # Decisão do responsável; pendente de confirmação da FMS.
+  origem_padrao: "01"  # Demanda espontânea: decisão do responsável; o PEC não tem 02 a 06.
+  # Códigos das Portarias SAS 719/2007 e 384/2010, em 2 posições. Confirmar com a FMS.
+  motivo_saida_por_destino: {"00": "21", "01": "31", "03": "18", "04": "41"}
+  classificacao_preferida: "002"  # Atendimento psicossocial (SIGTAP, serviço 115).
+  local_padrao: "C"  # Sempre CAPS: decisão do responsável.
+  local_atividade_coletiva: "C"
+  siglas_equipe_esf: ["ESF"]  # Confirmar em tb_tipo_equipe no banco real.
+  nacionalidade_padrao: "010"  # Brasileira para todos: decisão do responsável.
+
+layout_overrides:
+  raas:
+    "01":
+      tamanho_total: 159  # Segue o PDF atual; só o teste de importação no RAAS3 decide.
+    "15":
+      campos:
+        # CAPS não emite autorização. Só as ações com atributo 036 no SIGTAP continuam bloqueando.
+        ras_autorizacao: {obrigatorio: false}
