@@ -15,7 +15,7 @@ Layout: [layout_raas.md](layout_raas.md). Consultas em `sql/`. Pendências: [pen
 | VAZIO | Em branco: o layout permite e não há fonte |
 | PENDENTE | Depende de resposta da FMS |
 
-Regras transversais: um paciente por pessoa (mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante); CNS válido tem prioridade e zera o CPF; sem CNS, grava o CPF e zera o CNS.
+Regras transversais: um paciente por pessoa (mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante); CPF válido tem prioridade e zera o CNS (decisão do responsável); sem CPF válido, grava o CNS e zera o CPF. Sem os dois no PEC, vale o número digitado na janela (`dados/complementos/`); sem isso, erro bloqueante.
 
 ## Linha 01: cabeçalho
 
@@ -45,7 +45,7 @@ Regras transversais: um paciente por pessoa (mesmo CNS ou CPF em `co_cidadao` di
 | 2 | ras_coduf | S | `uf_ibge` | | CONFIG |
 | 3 | ras_cmp | S | Parâmetro | AAAAMM | CALC |
 | 4 | ras_codcnes | S | `cnes` | | CONFIG |
-| 5 | ras_cnspct | N | `tb_cidadao.nu_cns` | Valida DV; zeros se ausente | MAPA |
+| 5 | ras_cnspct | N | `tb_cidadao.nu_cns` | Valida DV; zeros se o CPF foi usado | MAPA |
 | 6 | ras_dtiinval | S | Sem coluna direta | Primeira ação do paciente na unidade, em todo o histórico | REGRA, incerto |
 | 7 | ras_dtfimval | N | Não existe no PEC | | VAZIO |
 | 8 | ras_nomepcnte | S | `tb_cidadao.no_cidadao` | Normaliza e corta em 30 com aviso | MAPA |
@@ -66,12 +66,12 @@ Regras transversais: um paciente por pessoa (mesmo CNS ou CPF em `co_cidadao` di
 | 23 | ras_celular | N | `tb_cidadao.nu_telefone_celular` | Dígitos, até 11 | MAPA |
 | 24 | ras_motsaida | S | Sem coluna direta; `raas.motivo_saida_por_destino` | Códigos das Portarias 719/2007 e 384/2010 em 2 posições. Destino 00: 21; 01: 31; 03: 18; 04: 41 | REGRA, PENDENTE |
 | 25 | ras_dtobitoalta | N | `tb_cidadao.dt_obito`; na alta, data do atendimento com `st_conduta_alta_episodio` | AAAAMMDD | MAPA + REGRA, PENDENTE |
-| 26 | pap_cidp | S | `sql/cids_competencia.sql` | CID mais recente; sem CID é erro. A regra precisa de validação clínica | MAPA, incerto |
+| 26 | pap_cidp | S | `sql/cids_competencia.sql` | CID mais recente entre os aceitos pelo SIGTAP para as ações do paciente. Sem CID no mês, o mais recente do paciente na unidade (`sql/cids_historico.sql`), com aviso; sem nenhum, erro. A regra precisa de validação clínica | MAPA + SIGTAP, incerto |
 | 27–29 | pap_cids1 a 3 | N | `sql/cids_competencia.sql` | Demais CIDs distintos | MAPA, incerto |
 | 30 | ras_cidca | N | Não existe no PEC | | VAZIO |
 | 31 | ras_carate | N | Não existe no PEC | Layout permite brancos | VAZIO |
 | 32 | ras_origempcn | S | `raas.origem_padrao` = 01 (decisão do responsável) | Demanda espontânea para todos. **O PEC não tem fonte para 02 a 06** | CONFIG, PENDENTE |
-| 33 | ras_cobertura_esf | S | `tb_cidadao_vinculacao_equipe.nu_ine` → `tb_equipe.tp_equipe` → `tb_tipo_equipe.nu_ms` | S se a equipe vinculada for ESF; senão N | REGRA, incerto |
+| 33 | ras_cobertura_esf | S | `tb_cidadao_vinculacao_equipe.nu_ine` → `tb_equipe.tp_equipe` → `tb_tipo_equipe.sg_tipo_equipe` | S se a equipe vinculada for ESF; senão N | REGRA, incerto |
 | 34 | ras_cnes_esd | N | `tb_cidadao_vinculacao_equipe.nu_cnes` | Só se cobertura = S | MAPA, incerto |
 | 35 | ras_total_acoes | S | Linhas 16 da folha | | CALC |
 | 36 | ras_dest_paciente | S | `tb_cidadao.st_faleceu`, `dt_obito`; `tb_fat_atendimento_individual.st_conduta_alta_episodio`, `st_encaminhamento_caps` | Na ordem: óbito na competência 04; alta 03; encaminhado a CAPS 01; demais 00. **Para 02 não há fonte direta** | REGRA, PENDENTE |

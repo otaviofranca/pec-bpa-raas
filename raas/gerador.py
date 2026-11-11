@@ -39,6 +39,19 @@ def _cids_aceitos(grupo, sigtap):
     return set.intersection(*listas) if listas else set()
 
 
+def _linhas_cid(co_cidadao, grupo, dados, reg, rel, aceitos):
+    """CIDs do mês. Sem nenhum, usa só o mais recente do histórico na unidade, com aviso."""
+    do_mes = sorted((c for i in grupo["ids_fat"] for c in dados["cids"].get(i, [])),
+                    key=lambda c: (c["data_aaaammdd"], c["id_tecnico"]))
+    if do_mes:
+        return do_mes
+    validos = [c for c in dados["cids_historico"].get(co_cidadao, []) if cid_valido(normaliza_cid(c["cid"]))]
+    if not validos:
+        return []
+    rel.aviso(reg, "pap_cidp", "CID_DO_HISTORICO")
+    return [max(validos, key=lambda c: (not aceitos or normaliza_cid(c["cid"]) in aceitos, c["data_aaaammdd"], c["id_tecnico"]))]
+
+
 def _cids(linhas, reg, rel, aceitos):
     """O mais recente aceito pelo SIGTAP vira principal; os demais distintos são secundários."""
     distintos = []
@@ -93,9 +106,9 @@ def valores_paciente(co_cidadao, grupo, dados, cfg, competencia, sigtap, rel):
     inicio, fim = limites_competencia(competencia)
     fim_data = dt.datetime.strptime(str(fim), "%Y%m%d").date()
     cns, cpf = identifica(paciente, reg, rel, "ras_cnspct", "ras_cpfpct")
-    linhas_cid = sorted((c for i in grupo["ids_fat"] for c in dados["cids"].get(i, [])),
-                        key=lambda c: (c["data_aaaammdd"], c["id_tecnico"]))
-    cids = _cids(linhas_cid, reg, rel, _cids_aceitos(grupo, sigtap))
+    aceitos = _cids_aceitos(grupo, sigtap)
+    linhas_cid = _linhas_cid(co_cidadao, grupo, dados, reg, rel, aceitos)
+    cids = _cids(linhas_cid, reg, rel, aceitos)
     cadastro, condicoes = dados["cadastros"].get(co_cidadao), dados["condicoes"].get(co_cidadao)
     drogas = regras.tipos_de_droga([normaliza_cid(c["cid"]) for c in linhas_cid], cadastro, condicoes)
     destino, conclusao = _desfecho(grupo, dados, inicio, fim)

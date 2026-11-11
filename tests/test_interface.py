@@ -66,6 +66,25 @@ def test_identifica_quem_gravou_relatorio_nesta_execucao(tmp_path):
     assert acoes.relatorios_novos(tmp_path, ("raas", "bpa"), 2000) == ["bpa"]
 
 
+def test_pendencias_juntam_sistemas_e_marcam_o_que_ja_foi_digitado(tmp_path):
+    for sistema, linha in (("raas", "7;20261010;0301080208;251510"), ("bpa", "7;20261012;0301080232;251510\n8;20261011;0301080232;223505")):
+        (tmp_path / f"pendencias_documento_{sistema}.txt").write_text(f"paciente;data;procedimento;cbo\n{linha}\n", encoding="utf-8")
+    digitados = {"8": {"tipo": "cpf", "numero": "fictício"}, "9": {"tipo": "cns", "numero": "fictício"}}
+    linhas = acoes.pendencias_documento(tmp_path, acoes.SISTEMAS, digitados)
+    assert [(l["paciente"], l["data"], l["situacao"]) for l in linhas] == [
+        ("7", "10/10/2026", "Falta"), ("8", "11/10/2026", "Digitado"), ("9", "", "Digitado")]
+    assert all("numero" not in l for l in linhas)
+
+
+def test_nome_indisponivel_sem_banco(monkeypatch):
+    def falha():
+        raise acoes.ErroBanco("sem conexão")
+    monkeypatch.setattr(acoes, "conecta_somente_leitura", falha)
+    assert acoes.nomes_dos_pacientes(["7"]) == {}
+    linhas = acoes.inclui_nomes([{"paciente": "7"}, {"paciente": "8"}], {"8": "PACIENTE FICTICIO"})
+    assert [l["nome"] for l in linhas] == [acoes.NOME_INDISPONIVEL, "PACIENTE FICTICIO"]
+
+
 def test_nao_mostra_relatorio_de_execucao_anterior(tmp_path):
     caminho = _relatorio(tmp_path, "relatorio_raas.txt", "ERRO;paciente:2;campo;CNS_INVALIDO;Inválido")
     os.utime(caminho, (1000, 1000))

@@ -46,6 +46,8 @@ MENSAGENS = {
     "IDADE_OBRIGATORIA": "Procedimento exige idade no BPA-C, mas não há paciente com nascimento",
     "FOLHA_EXCEDIDA": "Limite de 999 folhas excedido",
     "CID_AUSENTE": "Sem CID para o atendimento",
+    "CID_DO_HISTORICO": "Sem CID no mês: usado o mais recente do paciente na unidade",
+    "DOCUMENTO_DIGITADO": "CNS ou CPF digitado na janela, pois o PEC está sem os dois",
     "CID_OBRIGATORIO": "Procedimento exige CID e não há CID para o atendimento",
     "SERVICO_INDEFINIDO": "Procedimento exige serviço/classificação e não foi possível definir",
     "INSTRUMENTO_INVALIDO": "Instrumento configurado deve ser C ou I",

@@ -92,13 +92,16 @@ Mesmo padrão. Decidir comigo, por procedimento SIGTAP, se vai em BPA-C (consoli
 # Estado do projeto e decisões já tomadas
 
 - Etapas 0 a 6 feitas, exceto a importação manual no BPA-Mag e no RAAS3 (roteiro em `docs/teste_importacao.md`), que depende do PEC real. `tests/test_referencia_real.py` lê `referencia_real/` e só pode expor contagens e nomes de campo; não rodar com `pytest -l`. O banco real do PEC ainda não está acessível: o trabalho usa o **banco SIMULADO** (`db_simulado/`, `docs/banco_simulado.md`). Antes de usar o real, seguir `docs/verificar_banco_real.md`.
+- Teste no BPA-Mag e no RAAS3 sem o PEC: `tools/popula_banco_ficticio.py --importacao caps_ad` cria BPA de 11/2026 e RAAS de 10 e 11/2026 no CNES real com pessoas e profissionais fictícios. Nunca usar pessoas reais nesse cenário; o arquivo gerado não vai para a FMS.
 - A conexão fica só no `.env`; cada consulta fica em um arquivo de `sql/`. `tools/popula_banco_ficticio.py` é o único script que grava, e só no banco simulado.
 - Origem na RAAS linha 16: `EXT`, em configuração por unidade, pendente de confirmação da FMS.
 - Cabeçalho da RAAS: segue o PDF atual (159 posições), configurável em `layout_overrides`. Só o teste de importação no RAAS3 decide.
 - RAAS de janeiro: pendência em `docs/pendencias_fms.md`.
 - Autorização na RAAS: em branco no CAPS (`layout_overrides`); ação com atributo 036 no SIGTAP é erro bloqueante.
 - INE no BPA-I: `bpa.preenche_ine` por unidade. `true` na Atenção Primária (obrigatório); `false` fora dela, como no CAPS (em branco).
-- A unidade não fará digitação por paciente: sem CSV complementar. Tudo que for por paciente vem do PEC, direto ou por regra explícita (status REGRA em `docs/mapeamento_raas.md`), sujeita à aprovação da FMS.
+- A unidade não fará digitação por paciente: sem CSV complementar. Tudo que for por paciente vem do PEC, direto ou por regra explícita (status REGRA em `docs/mapeamento_raas.md`), sujeita à aprovação da FMS. Única exceção: CNS ou CPF de paciente sem nenhum dos dois no PEC, digitado na janela e guardado em `dados/complementos/` (fora do Git); o PEC sempre tem prioridade.
+- Identificação do paciente na RAAS e no BPA-I: CPF válido primeiro (decisão do responsável); sem ele, CNS válido; nunca os dois. Na tela de digitação de CNS ou CPF, o nome do paciente é buscado no PEC na hora e aparece só ali, sem ir para arquivo, relatório ou log (exceção autorizada à regra de só mostrar ID técnico).
+- Paciente sem CNS e sem CPF bloqueia a RAAS e o BPA-I. Sem CID no mês, a RAAS usa o CID mais recente do paciente na unidade, com aviso; sem CID também no histórico, bloqueia.
 - Origem do paciente na RAAS: `01` (demanda espontânea) para todos, em `raas.origem_padrao`. Códigos oficiais vêm do SIGTAP (automático com `sigtap_automatico: true`; manual em `tools/atualiza_sigtap.py`) e das Portarias 719/2007 e 384/2010; não contar códigos em `referencia_real/`.
 - Nacionalidade: brasileira (`010`) para todos, em `nacionalidade_padrao` (BPA e RAAS), confirmado pelo responsável.
 - Foco inicial: CAPS AD II de Teresina, `config/caps_ad.yml`, só os procedimentos de `procedimentos_permitidos`. O restante vira aviso no relatório. Local da ação sempre C (`raas.local_padrao`).
@@ -106,6 +109,18 @@ Mesmo padrão. Decidir comigo, por procedimento SIGTAP, se vai em BPA-C (consoli
 - CNES: `conferir_cnes: true` cruza profissional, CBO e serviço com a última base salva (`core/cnes.py`), só com avisos. A base vem do FTP oficial por `tools/atualiza_cnes.py`, uma vez por mês (cerca de 15 minutos). `dados/cnes/` guarda CNS e CBOs e fica fora do Git. Não usar os endpoints internos do site do CNES.
 - Janela do Windows: `interface/` (tkinter), aberta por `Abrir sistema.bat`; só chama os comandos de RAAS, BPA e CNES.
 - O SIGTAP é sempre a referência para código, nome e instrumento de procedimento, acima de listas ou textos externos.
+
+# Situação em 09/11/2026 (atualizar a cada sessão)
+
+- **Teste no BPA-Mag:** o arquivo de teste `saida/caps_ad/202611/PA378803.NOV` passou da leitura do cabeçalho e da competência, mas a importação parou com erro do próprio BPA-Mag: `Column unknown PRD_SEM_CPF` na tabela `S_PRD_TEMP`. Esse campo entrou na versão 05.00 (07/07/2026, obrigatória); provável programa e base local em versões diferentes. **Aguardando o responsável informar a versão do BPA-Mag** e atualizar (com backup, de preferência em outro computador). Não alterar o arquivo para contornar nem mexer na base do BPA-Mag.
+- **RAAS de teste:** `saida/caps_ad/202610/AA378803.OUT` gerado em 10/11/2026 (10 pacientes fictícios, 39 ações, BDSIA 202610a), importado no RAAS3 03.00 em 10/11/2026: cabeçalho lido certo, depois "ERRO AO LER A LINHA: 2" (primeira linha 15). Suspeitas: o layout de abril/2025 instalado com o RAAS antigo tem linha 15 com 408 posições (sem `ras_pct_sem_cpf_rgc`), e o RAAS3 diz importar arquivos da versão 02.35; e `ras_carate` em branco (nos reais antigos sempre preenchido). Variações A (408), B (caráter 01) e C (as duas) em `saida/caps_ad/202610/diagnostico/`: o erro persistiu. Os textos do `C:\Datasus\RAAS3\RAAS3.exe` mostram que a importação grava `ST_PACIENTE_SEM_CPF_REGCIVIL` e `CO_CARATER_ATENDIMENTO`, e que há um menu LAYOUT no RAAS3. O RAAS antigo 02.35 não funciona nesta máquina. Nova suspeita: município do paciente com 7 dígitos (os reais antigos têm 6 + espaço, e o RAAS3 grava `CO_MUNICIPIO` de tamanho fixo e busca a UF em `TB_MUNICIPIO` do KitSIA). Variações D (município 6 + espaço) e E (D + caráter 01) aguardando teste. Risco a observar: o RAAS3 procura paciente por `NU_CNS = ... OR NU_CPF = ...`; com CNS zerado, pacientes por CPF podem ser confundidos entre si. Se nada resolver: atendimento fictício exportado pelo RAAS3 ou a tela LAYOUT dele. Novembro bloqueado até o DATASUS publicar o BDSIA de 11/2026 (decisão: não contornar).
+- O sistema grava arquivo mesmo com zero atendimentos (só cabeçalho), sem aviso; oferecer bloqueio ou aviso se o responsável quiser.
+- Controle da RAAS com CPF: o PDF manda somar o CNS; paciente por CPF soma 0. Não há regra publicada (pesquisado no FTP e nas notas do DATASUS); só o RAAS3 confirma (`docs/teste_importacao.md`, item 16).
+- Ambiente: `.venv` do projeto criado em 09/11/2026 (Python 3.12). O Controle Inteligente de Aplicativos do Windows bloqueou o `psycopg` uma vez e liberou ao repetir.
+- O banco simulado desta máquina roda num PostgreSQL de pasta temporária do Claude (porta 55432), que some ou se danifica entre sessões; se faltar, recriar pelo `db_simulado/` e por `tools/popula_banco_ficticio.py` (com `--importacao caps_ad` para o cenário de novembro).
+- Dicionário de dados para apresentar à chefia: documento no Claude Docs "Dicionário de dados: BPA e RAAS a partir do PEC" (https://claude.ai/artifact/KdJRBkFCVdA8yhL2TqqaUJ). Atualizar se regras mudarem.
+- Ideias oferecidas e não decididas: aviso no relatório quando paciente do CAPS AD sair como não usuário de drogas.
+- Alterações desde o commit `68f1baf` ainda sem commit; commit só quando o responsável pedir.
 
 === FIM ===
 

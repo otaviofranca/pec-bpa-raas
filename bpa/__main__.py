@@ -5,6 +5,7 @@ import pathlib
 import sys
 
 from bpa.gerador import monta_remessa
+from core import complementos
 from core.arquivo import grava_arquivo, nome_arquivo
 from core.banco import ErroBanco, conecta_somente_leitura
 from core.cnes import confere_unidade
@@ -47,12 +48,14 @@ def executa(cfg, competencia, validar_apenas, pasta_saida, conn):
     sigtap, sigtap_usada = tabela_da_unidade(cfg, competencia, rel)
     layout = carrega_layout("bpa", ajustes_da_unidade(cfg))
     dados = extrai(conn, cfg["cnes"], competencia)
+    complementos.aplica(dados, complementos.carrega(cfg["cnes"]), rel)
     restringe_procedimentos(dados, cfg.get("procedimentos_permitidos"), rel)
     confere_unidade(cfg, dados, competencia, sigtap, rel)
     linhas, contagem = monta_remessa(dados, cfg, competencia, sigtap, layout, rel)
     contagem["sigtap_competencia"] = sigtap_usada
     pasta = pathlib.Path(pasta_saida)
     rel.grava(pasta / "relatorio_bpa.txt")
+    complementos.grava_pendencias(pasta / "pendencias_documento_bpa.txt", dados, rel)
     arquivo = None
     if not validar_apenas and not rel.tem_erros:
         arquivo = grava_arquivo(pasta / nome_arquivo("bpa", cfg["cnes"], competencia), linhas, rel)

@@ -159,9 +159,8 @@ def _etnia(paciente, raca, reg, rel):
 
 
 def _documentos(paciente, info, reg, rel):
-    """CPF ou CNS, nunca os dois; a exigência vem dos atributos 009, 034 e 058 do SIGTAP."""
-    obrigatorio = _tem(info, "009") or _tem(info, "058")
-    cns, cpf = identifica(paciente, reg, rel, "prd_cnspac", "prd_cpf_pcnte", obrigatorio=obrigatorio, cpf_primeiro=_tem(info, "058"))
+    """CPF ou CNS, nunca os dois. Sem nenhum, bloqueia; o atributo 058 do SIGTAP exige o CPF."""
+    cns, cpf = identifica(paciente, reg, rel, "prd_cnspac", "prd_cpf_pcnte")
     if _tem(info, "058") and not cpf:
         rel.erro(reg, "prd_cpf_pcnte", "CAMPO_OBRIGATORIO")
     return cns, cpf
@@ -181,7 +180,7 @@ def valores_individual(acao, grupo, folha, seq, co_cidadao, dados, sigtap, cfg, 
     _valida_cbo(cbo, info, reg, rel)
     if not cns_valido(cns_prof):
         rel.erro(reg, "prd_cnsmed", "CNS_PROFISSIONAL_INVALIDO")
-    cns, cpf = _documentos(paciente, info, reg, rel)
+    cns, cpf = _documentos(paciente, info, f"paciente:{co_cidadao}", rel)
     nasc = _obrigatorio(paciente["data_nascimento"], reg, "prd_dtnasc", rel)
     municipio = _obrigatorio(codigo_municipio(paciente, reg, rel, "prd_ibge"), reg, "prd_ibge", rel)
     sexo = _obrigatorio((paciente["sexo"] or "")[:1], reg, "prd_sexo", rel)

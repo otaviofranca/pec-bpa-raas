@@ -5,7 +5,7 @@ import pytest
 
 import popula_banco_ficticio as pop
 from bpa.__main__ import executa
-from core.banco import ErroBanco, conecta_somente_leitura
+from core.banco import ErroBanco, conecta_somente_leitura, consulta
 from core.config import ErroConfig, carrega_config
 from core.controle import controle_bpa
 from core.layout import carrega_layout, interpreta_linha
@@ -38,6 +38,15 @@ def test_unidade_com_casos_de_erro_bloqueia(conn, cfg, tmp_path):
     assert ("paciente:%d" % pop.CIDADAO_DUPLICADO_A, "PACIENTE_DUPLICADO") in erros
     assert ("paciente:%d" % pop.CIDADAO_DUPLICADO_B, "PACIENTE_DUPLICADO") in erros
     assert {o[3] for o in rel.erros} >= {"CNS_INVALIDO", "CAMPO_OBRIGATORIO"}
+    assert ("paciente:%d" % pop.CIDADAO_SEM_DOCUMENTO, "SEM_DOCUMENTO") in erros
+    pendencias = (tmp_path / "pendencias_documento_bpa.txt").read_text(encoding="utf-8")
+    assert f"{pop.CIDADAO_SEM_DOCUMENTO};20261011;0301080232;" in pendencias and not re.search(r"\d{11,}", pendencias)
+    assert "PACIENTE FICTICIO" not in pendencias
+
+
+def test_nome_para_a_tela_de_digitacao(conn):
+    linhas = consulta(conn, "nomes_pacientes", {"ids_cidadao": [pop.CIDADAO_SEM_DOCUMENTO]})
+    assert linhas == [{"co_cidadao": pop.CIDADAO_SEM_DOCUMENTO, "nome": "PACIENTE FICTICIO 025"}]
 
 
 def test_relatorio_sem_documentos(conn, cfg, tmp_path):

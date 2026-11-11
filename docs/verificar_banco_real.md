@@ -14,7 +14,7 @@ O banco atual é **simulado**. Ele prova que as consultas funcionam com o esquem
 ## Estrutura
 
 - [ ] Versão do PEC instalada. O mapa é da 5.5.28.
-- [ ] As 24 tabelas e as colunas usadas em `sql/` existem, com os mesmos tipos.
+- [ ] As 26 tabelas e as colunas usadas em `sql/` existem, com os mesmos tipos.
 - [ ] Versão do PostgreSQL. O PEC pode rodar em 9.6: confirmar que as consultas executam.
 
 ## Onde a produção do CAPS está registrada
@@ -43,7 +43,7 @@ O banco atual é **simulado**. Ele prova que as consultas funcionam com o esquem
 ## Fontes das regras da RAAS
 
 - [ ] `tb_situacao_rua` e `tb_condicoes_saude_auto`: como se ligam ao cidadão e se estão preenchidas no CAPS.
-- [ ] `tb_tipo_equipe.nu_ms`: quais códigos correspondem a ESF.
+- [ ] `tb_tipo_equipe.sg_tipo_equipe`: quais siglas correspondem a ESF.
 - [ ] `tb_dim_tipo_atendimento`: descrição real da demanda espontânea.
 - [ ] `st_conduta_alta_episodio` e `st_encaminhamento_caps`: se a equipe do CAPS realmente marca essas condutas.
 

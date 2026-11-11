@@ -16,8 +16,8 @@ Lê a produção registrada no banco do PEC e-SUS APS e gera os arquivos do DATA
 - **Dados reais de pacientes nunca vão para o Git, logs, mensagens de erro ou chats.** Isso vale para o banco, os arquivos de produção e o conteúdo de `saida/`.
 - O banco é acessado **somente para leitura**, de preferência em uma cópia ou réplica, com autorização formal da FMS.
 - A senha fica só no `.env`, que não entra no Git.
-- Relatórios e mensagens mostram apenas contagens e IDs técnicos, nunca nome, CNS, CPF ou endereço.
-- `saida/`, `referencia_real/` e `dados/cnes/` ficam fora do Git. `dados/cnes/` guarda CNS e CBO dos profissionais da unidade.
+- Relatórios e mensagens mostram apenas contagens e IDs técnicos, nunca nome, CNS, CPF ou endereço. A única exceção é a tela **Completar CNS/CPF**, que mostra o nome buscado no PEC na hora, sem gravar em arquivo.
+- `saida/`, `referencia_real/`, `dados/cnes/` e `dados/complementos/` ficam fora do Git. `dados/cnes/` guarda CNS e CBO dos profissionais da unidade. `dados/complementos/` guarda o CNS ou CPF digitado na janela: não copie nem envie essa pasta.
 - Os testes usam dados fictícios. A exceção é `tests/test_referencia_real.py`, que lê os arquivos reais e mostra só contagens: não rode esse teste com `pytest -l`.
 - `tools/popula_banco_ficticio.py` é o único script que grava em banco. Ele recusa qualquer banco que não seja o simulado.
 
@@ -40,7 +40,7 @@ Dê dois cliques em `Abrir sistema.bat`. A janela faz a mesma rotina mensal, sem
 1. Escolha a unidade, o mês, o ano e os arquivos (RAAS, BPA ou os dois).
 2. **Atualizar CNES**, uma vez por mês.
 3. **Validar**, e confira a tabela: erros em vermelho primeiro, depois os avisos.
-4. Corrija no PEC o que for preciso e valide de novo.
+4. Corrija no PEC o que for preciso e valide de novo. Paciente sem CNS e sem CPF no PEC pode ser resolvido em **Completar CNS/CPF**: selecione o paciente, digite o número e valide de novo. O número é conferido, fica só neste computador e deixa de valer quando o PEC tiver o documento.
 5. **Gerar arquivos**, e use **Abrir pasta** para pegar o resultado.
 
 Se aparecer "Falta instalar o sistema", siga a seção de instalação abaixo.
@@ -103,7 +103,7 @@ nivel;registro;campo;codigo;mensagem
 
 | Código | Nível | O que fazer |
 |---|---|---|
-| `CNS_INVALIDO`, `CPF_INVALIDO`, `SEM_DOCUMENTO` | Erro | Corrigir o documento no cadastro do cidadão |
+| `CNS_INVALIDO`, `CPF_INVALIDO`, `SEM_DOCUMENTO` | Erro | Corrigir o documento no cadastro do cidadão. `CPF_INVALIDO` é só aviso quando há CNS válido, que passa a ser usado |
 | `PACIENTE_DUPLICADO` | Erro | Unificar os cadastros no PEC |
 | `CAMPO_OBRIGATORIO` | Erro | Preencher o campo indicado no PEC |
 | `CEP_INVALIDO`, `IBGE_INVALIDO`, `ETNIA_OBRIGATORIA` | Erro | Corrigir o cadastro do cidadão |

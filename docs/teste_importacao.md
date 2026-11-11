@@ -10,6 +10,10 @@
 - [ ] BDSIA instalado igual ao que o arquivo vai informar. Em caso de dúvida, consultar o cabeçalho da RAAS, posições 138 a 144.
 - [ ] Base do CNES atualizada com `python tools/atualiza_cnes.py --unidade caps_ad --competencia AAAAMM`.
 
+## Teste antes do PEC real
+
+Para testar o BPA-Mag e o RAAS3 sem o PEC, use o cenário de BPA de 11/2026 e RAAS de 10/2026 descrito em [banco_simulado.md](banco_simulado.md#cenário-para-testar-a-importação-no-bpa-mag). O arquivo tem o CNES real e pessoas inventadas: faça backup e nunca envie à FMS.
+
 ## Passos
 
 1. Validar uma competência já encerrada:
@@ -54,6 +58,7 @@
 | # | Ponto | Por que está em dúvida | Se for recusado |
 |--:|---|---|---|
 | 15 | Destino estadual (`E`) | A ficha do CNES mostra gestão municipal | `destino_nome` e `destino_indicador` |
+| 16 | Paciente identificado por CPF, com CNS vazio | Os arquivos antigos usam CNS, e na RAAS o controle soma 0 para esses pacientes | Precisa de ajuste em `core/producao.py` ou `core/controle.py` |
 
 ## Registro do resultado
 
