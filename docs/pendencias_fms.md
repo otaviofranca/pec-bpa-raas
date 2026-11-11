@@ -59,7 +59,8 @@ Hoje: `bpa.preenche_ine`, por unidade. Com `false` (CAPS), o campo sai em branco
 | 10b | BPA-C e BPA-I no mesmo arquivo | Arquivos reais nunca misturam os dois. O layout permite. Testar no BPA-Mag, inclusive o total de folhas do cabeçalho |
 | 11 | Destino do arquivo | Em `caps_ad.yml`: Secretaria Estadual do Piauí, indicador E, informado pelo responsável. A ficha do CNES mostra gestão municipal: confirmar se o arquivo vai mesmo para o Estado |
 | 12 | Nacionalidade | Resolvido pelo responsável: brasileira (`10`, com zero à esquerda para completar 3 posições: `010`) para todos. Paciente estrangeiro também sai como brasileiro |
-| 13 | Regras para dados da RAAS sem coluna no PEC | A unidade não fará digitação por paciente. Aprovar as regras marcadas como REGRA em `mapeamento_raas.md`: início da validade, motivo de saída, origem, destino, drogas por CID, cobertura de ESF. Sem fonte no PEC: destino 02 |
+| 13 | Regras para dados da RAAS sem coluna no PEC | A unidade não fará digitação por paciente, exceto CNS ou CPF de quem não tem nenhum dos dois no PEC. Aprovar as regras marcadas como REGRA em `mapeamento_raas.md`: início da validade, motivo de saída, origem, destino, drogas por CID, cobertura de ESF. Sem fonte no PEC: destino 02 |
 | 14 | Local da ação | No CAPS AD, sempre C (CAPS), decisão do responsável, inclusive em atendimento domiciliar e promoção de contratualidade no território. Confirmar se a FMS aceita |
-| 15 | CID principal | Na RAAS, o mais recente da competência entre os aceitos pelo SIGTAP para os procedimentos do paciente. Confirmar se a FMS adota outra regra |
+| 15 | CID principal | Na RAAS, o mais recente da competência entre os aceitos pelo SIGTAP para os procedimentos do paciente. Sem CID no mês (quem foi só a grupos, por exemplo), o mais recente do paciente na unidade, com aviso no relatório. Confirmar se a FMS adota outra regra |
 | 17 | Procedimento com código CDS | Se há conversão oficial para SIGTAP |
+| 18 | CPF como identificador | CPF válido tem prioridade sobre o CNS, decisão do responsável. O PDF da RAAS soma o CNS no campo de controle: paciente identificado por CPF soma 0 nessa parcela. Confirmar no RAAS3 |

@@ -99,5 +99,7 @@ def test_regras_com_dados_do_banco(conn, cfg, tmp_path):
     alta = resultado_paciente(conn, cfg, tmp_path, 107)[0]
     assert (alta["ras_dest_paciente"], alta["ras_motsaida"], alta["ras_dtobitoalta"]) == ("03", "18", "20261027")
     assert resultado_paciente(conn, cfg, tmp_path, 108)[0]["ras_dest_paciente"] == "01"
+    so_grupo = resultado_paciente(conn, cfg, tmp_path, pop.CIDADAO_SO_GRUPO)[0]
+    assert so_grupo["pap_cidp"] == "F102" and so_grupo["ras_usu_tipo_droga"] == "A"
     obito = resultado_paciente(conn, cfg, tmp_path, pop.CIDADAO_OBITO)[0]
     assert (obito["ras_dest_paciente"], obito["ras_dtobitoalta"]) == ("04", "20261030")

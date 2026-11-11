@@ -10,7 +10,13 @@ CNS e CPF têm dígitos válidos e prefixos cheios de zeros (7000000000... e
 são apenas ilustrativos.
 
 Uso: python tools/popula_banco_ficticio.py
+     python tools/popula_banco_ficticio.py --importacao caps_ad
+
+Com --importacao, acrescenta BPA de novembro/2026 e RAAS de outubro e novembro/2026 no CNES
+da unidade informada, para testar o BPA-Mag e o RAAS3 em ambiente de teste. As pessoas
+continuam fictícias.
 """
+import argparse
 import calendar
 import datetime as dt
 import os
@@ -20,6 +26,7 @@ import sys
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
+from core.config import carrega_config  # noqa: E402
 from core.validadores import cns_valido  # noqa: E402
 
 BANCO_ESPERADO = "pec_simulado"
@@ -40,6 +47,7 @@ CIDADAO_FAN_OUT = 9009
 CIDADAO_CAD_RECENTE = 9010
 CIDADAO_CAD_INATIVO = 9011
 CIDADAO_OBITO = 9012
+CIDADAO_SO_GRUPO = 9013
 FAT_SO_CNS = 8100  # registro do DW sem co_cidadao, resolvido pelo CNS
 
 UNIDADE, OUTRA_UNIDADE = 2, 3
@@ -50,6 +58,23 @@ PROC_INDIVIDUAL, PROC_GRUPO, PROC_CDS, PROC_SO_BPA = 2, 3, 4, 5
 PROC_ARTICULACAO, PROC_MATRICIAMENTO, PROC_PSICOTERAPIA = 6, 7, 8
 CID_A, CID_B, CID_COCAINA = 2, 3, 4
 LOCAL_UNIDADE, LOCAL_RUA = 2, 3
+
+# Cenário de importação (--importacao): identificadores além dos usados acima
+UNIDADE_IMPORTACAO = 4
+CBO_ASSISTENTE_SOCIAL, CBO_PSIQUIATRA = 4, 5
+PROF_C, PROF_D = 4, 5
+PROC_PROTAGONISMO, PROC_REDUCAO_DANOS, PROC_SRT, PROC_APOIO_RESIDENCIAL, PROC_MATRICIAMENTO_URGENCIA = 9, 10, 11, 12, 13
+CID_POLIDROGAS_A, CID_POLIDROGAS_B = 5, 6
+PROC_FAMILIAR, PROC_DOMICILIAR, PROC_CORPORAIS, PROC_ACOLHIMENTO_DIURNO = 14, 15, 16, 17
+PROC_EXPRESSIVAS, PROC_CRISE, PROC_REABILITACAO, PROC_CONTRATUALIDADE = 18, 19, 20, 21
+CIDADAO_IMPORTACAO, CIDADAO_RAAS = 3000, 3200  # registros do DW 8000+ e 8200+, longe de FAT_SO_CNS
+NOMES_IMPORTACAO = ("ALFA", "BRAVO", "CHARLIE", "DELTA", "ECO", "FOXTROT", "GOLF", "HOTEL", "INDIA", "JULIETT", "KILO", "LIMA")
+NOMES_RAAS = ("MIKE", "NOVEMBER", "OSCAR", "PAPA", "QUEBEC", "ROMEO", "SIERRA", "TANGO", "UNIFORM", "VICTOR")
+DIAS_IMPORTACAO = (20261103, 20261104, 20261105, 20261106, 20261109)  # dias úteis até 09/11/2026
+DIAS_OUTUBRO = (20261001, 20261005, 20261007, 20261013, 20261015, 20261020, 20261022, 20261027, 20261029)
+OBITO_RAAS = dt.date(2026, 10, 30)
+EXECUTORES = ((PROF_A, CBO_PSICOLOGO), (PROF_B, CBO_ENFERMEIRO), (PROF_C, CBO_ASSISTENTE_SOCIAL), (PROF_D, CBO_PSIQUIATRA))
+CIDS_IMPORTACAO = (CID_B, CID_POLIDROGAS_A, CID_POLIDROGAS_B)
 
 
 def cns_ficticio(semente):
@@ -182,11 +207,11 @@ def novo_cidadao(m, co_cidadao, n, **ajustes):
 
 
 def atendimento(m, fat, data, procs=(PROC_INDIVIDUAL,), cids=(CID_A,), unidade=UNIDADE, local=LOCAL_UNIDADE,
-                alta=0, encaminhado_caps=0):
+                alta=0, encaminhado_caps=0, prof=PROF_A, cbo=CBO_PSICOLOGO):
     """Cria atendimento individual; só conta no esperado se estiver no escopo."""
     no_escopo = unidade == UNIDADE and data // 100 == COMPETENCIA
     id_atd = m.novo_id("fai")
-    comuns = dict(co_dim_profissional_1=PROF_A, co_dim_cbo_1=CBO_PSICOLOGO, co_dim_unidade_saude_1=unidade,
+    comuns = dict(co_dim_profissional_1=prof, co_dim_cbo_1=cbo, co_dim_unidade_saude_1=unidade,
                   co_dim_equipe_1=EQUIPE, co_dim_tempo=data, co_fat_cidadao_pec=fat)
     m.adiciona("tb_fat_atendimento_individual", co_seq_fat_atd_ind=id_atd, co_dim_local_atendimento=local,
                st_conduta_alta_episodio=alta, st_encaminhamento_caps=encaminhado_caps, **comuns)
@@ -202,21 +227,23 @@ def atendimento(m, fat, data, procs=(PROC_INDIVIDUAL,), cids=(CID_A,), unidade=U
             m.esperado["cids"] += 1
 
 
-def ficha_procedimento(m, fat, data, proc=PROC_INDIVIDUAL):
+def ficha_procedimento(m, fat, data, proc=PROC_INDIVIDUAL, unidade=UNIDADE, prof=PROF_B, cbo=CBO_ENFERMEIRO):
     id_ficha = m.novo_id("fp")
-    comuns = dict(co_dim_unidade_saude=UNIDADE, co_dim_equipe=EQUIPE, co_dim_profissional=PROF_B,
-                  co_dim_cbo=CBO_ENFERMEIRO, co_dim_tempo=data, co_dim_local_atendimento=LOCAL_RUA,
+    comuns = dict(co_dim_unidade_saude=unidade, co_dim_equipe=EQUIPE, co_dim_profissional=prof,
+                  co_dim_cbo=cbo, co_dim_tempo=data, co_dim_local_atendimento=LOCAL_RUA,
                   co_fat_cidadao_pec=fat)
     m.adiciona("tb_fat_proced_atend", co_seq_fat_proced_atend=id_ficha, **comuns)
     m.adiciona("tb_fat_proced_atend_proced", co_seq_fat_proced_atend_proced=m.novo_id("fp_proc"),
                co_fat_procedimento=id_ficha, co_dim_procedimento=proc, **comuns)
-    m.esperado["acoes_fp"] += 1
+    if unidade == UNIDADE:
+        m.esperado["acoes_fp"] += 1
 
 
-def atividade_coletiva(m, data, participantes, proc=PROC_GRUPO, unidade=UNIDADE, nu_participantes=None):
+def atividade_coletiva(m, data, participantes, proc=PROC_GRUPO, unidade=UNIDADE, nu_participantes=None,
+                       prof=PROF_A, cbo=CBO_PSICOLOGO):
     id_ativ = m.novo_id("col")
-    comuns = dict(co_dim_unidade_saude=unidade, co_dim_equipe=EQUIPE, co_dim_profissional=PROF_A,
-                  co_dim_cbo=CBO_PSICOLOGO, co_dim_tempo=data)
+    comuns = dict(co_dim_unidade_saude=unidade, co_dim_equipe=EQUIPE, co_dim_profissional=prof,
+                  co_dim_cbo=cbo, co_dim_tempo=data)
     m.adiciona("tb_fat_atividade_coletiva", co_seq_fat_atividade_coletiva=id_ativ, co_dim_procedimento=proc,
                nu_participantes=nu_participantes, **comuns)
     for fat in participantes:
@@ -240,7 +267,7 @@ def monta_cenarios(m):
 
     duplicado = dict(nu_cns=cns_ficticio(1900), nu_cpf=cpf_ficticio(190))
     cenarios = [
-        (CIDADAO_CNS_INVALIDO, 21, dict(nu_cns=invalida_cns(cns_ficticio(1420)))),
+        (CIDADAO_CNS_INVALIDO, 21, dict(nu_cns=invalida_cns(cns_ficticio(1420)), nu_cpf=None)),
         (CIDADAO_SEM_NASCIMENTO, 22, dict(dt_nascimento=None)),
         (CIDADAO_DUPLICADO_A, 23, duplicado),
         (CIDADAO_DUPLICADO_B, 24, duplicado),
@@ -305,12 +332,108 @@ def monta_cenarios(m):
     atendimento(m, normais[9], 20261030, procs=(PROC_PSICOTERAPIA,))
 
     # Casos de erro também em ações de BPA-I
-    for co_cidadao in (CIDADAO_CNS_INVALIDO, CIDADAO_SEM_NASCIMENTO, CIDADAO_DUPLICADO_A, CIDADAO_DUPLICADO_B):
+    for co_cidadao in (CIDADAO_CNS_INVALIDO, CIDADAO_SEM_NASCIMENTO, CIDADAO_DUPLICADO_A, CIDADAO_DUPLICADO_B, CIDADAO_SEM_DOCUMENTO):
         atendimento(m, 5000 + co_cidadao, 20261011, procs=(PROC_SO_BPA,))
+
+    # Só foi a grupo no mês: o CID vem do atendimento do mês anterior
+    so_grupo = novo_cidadao(m, CIDADAO_SO_GRUPO, 33)
+    atendimento(m, so_grupo, 20260915, cids=(CID_B,))
+    atividade_coletiva(m, 20261019, [so_grupo])
 
     # Unidade sem erros, para gerar arquivo BPA completo
     atendimento(m, normais[3], 20261020, procs=(PROC_SO_BPA,), unidade=OUTRA_UNIDADE)
     atividade_coletiva(m, 20261021, normais[4:6], proc=PROC_ARTICULACAO, unidade=OUTRA_UNIDADE)
+
+
+def _dimensoes_importacao(m, cnes):
+    m.adiciona("tb_dim_unidade_saude", co_seq_dim_unidade_saude=UNIDADE_IMPORTACAO, nu_cnes=cnes,
+               no_unidade_saude="UNIDADE PARA TESTE DE IMPORTACAO", st_registro_valido=1)
+    for pk, cbo in ((CBO_ASSISTENTE_SOCIAL, "251605"), (CBO_PSIQUIATRA, "225133")):
+        m.adiciona("tb_dim_cbo", co_seq_dim_cbo=pk, nu_cbo=cbo, no_cbo="CBO DE TESTE", st_registro_valido=1)
+    for pk, nome, semente in ((PROF_C, "C", 300), (PROF_D, "D", 400)):
+        m.adiciona("tb_dim_profissional", co_seq_dim_profissional=pk, nu_cns=cns_ficticio(semente),
+                   no_profissional=f"PROFISSIONAL FICTICIO {nome}", st_registro_valido=1)
+    for pk, codigo in ((PROC_PROTAGONISMO, "0301080267"), (PROC_REDUCAO_DANOS, "0301080313"), (PROC_SRT, "0301080321"),
+                       (PROC_APOIO_RESIDENCIAL, "0301080330"), (PROC_MATRICIAMENTO_URGENCIA, "0301080399"),
+                       (PROC_FAMILIAR, "0301080224"), (PROC_DOMICILIAR, "0301080240"), (PROC_CORPORAIS, "0301080275"),
+                       (PROC_ACOLHIMENTO_DIURNO, "0301080194"), (PROC_EXPRESSIVAS, "0301080283"), (PROC_CRISE, "0301080291"),
+                       (PROC_REABILITACAO, "0301080348"), (PROC_CONTRATUALIDADE, "0301080356")):
+        m.adiciona("tb_dim_procedimento", co_seq_dim_procedimento=pk, co_proced=codigo, ds_proced="PROCEDIMENTO DE TESTE", st_registro_valido=1)
+    for pk, cid in ((CID_POLIDROGAS_A, "F142"), (CID_POLIDROGAS_B, "F192")):
+        m.adiciona("tb_dim_cid", co_seq_dim_cid=pk, nu_cid=cid, no_cid="CID DE TESTE", st_registro_valido=1)
+
+
+def _pacientes_importacao(m, nomes, primeiro_co, primeira_semente, ajustes_por_indice=None):
+    """Nomes só com letras e iniciados por TESTE. O último paciente tem só CNS."""
+    fats = []
+    for i, nome in enumerate(nomes):
+        ajustes = dict(no_cidadao=f"TESTE PACIENTE {nome}", no_mae=f"TESTE MAE {nome}", ds_logradouro=f"RUA TESTE {nome}",
+                       no_bairro="BAIRRO TESTE")
+        if i == len(nomes) - 1:
+            ajustes["nu_cpf"] = None
+        ajustes.update((ajustes_por_indice or {}).get(i, {}))
+        fats.append(novo_cidadao(m, primeiro_co + i, primeira_semente + i, **ajustes))
+    return fats
+
+
+def quem(i):
+    """Profissional e CBO fictícios, em rodízio."""
+    return dict(zip(("prof", "cbo"), EXECUTORES[i % len(EXECUTORES)]))
+
+
+def _producao_raas(m):
+    """RAAS de outubro e novembro/2026, com um paciente para cada desfecho e um que só vai a grupos."""
+    fats = _pacientes_importacao(m, NOMES_RAAS, CIDADAO_RAAS, 80, {8: dict(st_faleceu=1, dt_obito=OBITO_RAAS)})
+    u, out, nov = UNIDADE_IMPORTACAO, DIAS_OUTUBRO, DIAS_IMPORTACAO
+
+    def fai(i, data, procs=(PROC_INDIVIDUAL,), **aj):
+        atendimento(m, fats[i], data, procs=procs, cids=(CIDS_IMPORTACAO[i % 3],), unidade=u, **quem(i), **aj)
+
+    def ficha(i, data, proc, executor):
+        ficha_procedimento(m, fats[i], data, proc=proc, unidade=u, **quem(executor))
+
+    for i in range(len(fats)):
+        fai(i, out[i % 4] if i != 7 else 20260915)  # paciente 7: o CID vem do mês anterior
+    fai(1, out[5], procs=(PROC_FAMILIAR,))
+    fai(2, out[6], procs=(PROC_DOMICILIAR,))
+    fai(4, out[7], procs=(PROC_CRISE,))
+    fai(5, out[8], alta=1)
+    fai(6, out[8], encaminhado_caps=1)
+    for j, dia in enumerate(out[4:7]):
+        ficha(3, dia, PROC_ACOLHIMENTO_DIURNO, j)
+    ficha(5, out[5], PROC_REABILITACAO, 1)
+    ficha(6, out[6], PROC_CONTRATUALIDADE, 2)
+    for dia in (out[1], out[5]):
+        atividade_coletiva(m, dia, fats[:5] + [fats[7]], proc=PROC_GRUPO, unidade=u, **quem(0))
+    atividade_coletiva(m, out[3], fats[5:9], proc=PROC_CORPORAIS, unidade=u, **quem(1))
+    atividade_coletiva(m, out[7], [fats[i] for i in (0, 2, 7, 9)], proc=PROC_EXPRESSIVAS, unidade=u, **quem(2))
+    cadastro_individual(m, fats[0], 20261001, st_alcool=1)
+    cadastro_individual(m, fats[2], 20261001, st_morador_rua=1, st_alcool=1)
+    for i in (0, 1, 2, 3, 4, 9):
+        fai(i, nov[i % 5])
+    atividade_coletiva(m, nov[2], [fats[i] for i in (0, 1, 2, 3, 4, 7, 9)], proc=PROC_GRUPO, unidade=u, **quem(0))
+
+
+def monta_importacao(m, cnes):
+    """BPA de novembro/2026 (BPA-I, BPA-C por atendimento e por atividade) e RAAS de outubro e novembro/2026."""
+    _dimensoes_importacao(m, cnes)
+    _producao_raas(m)
+    fats = _pacientes_importacao(m, NOMES_IMPORTACAO, CIDADAO_IMPORTACAO, 60)
+    u = UNIDADE_IMPORTACAO
+    dias = DIAS_IMPORTACAO
+    cids = CIDS_IMPORTACAO
+    for i, fat in enumerate(fats):
+        atendimento(m, fat, dias[i % 5], procs=(PROC_SO_BPA,), cids=(cids[i % 3],), unidade=u, **quem(i))
+    for i, fat in enumerate(fats[:6]):
+        atendimento(m, fat, dias[(i + 1) % 5], procs=(PROC_REDUCAO_DANOS,), cids=(cids[i % 3],), unidade=u, **quem(i))
+    for i, fat in enumerate(fats[6:10]):
+        ficha_procedimento(m, fat, dias[i], proc=PROC_SRT, unidade=u, **quem(i))
+    atividade_coletiva(m, dias[0], [], proc=PROC_ARTICULACAO, unidade=u, **quem(2))
+    atividade_coletiva(m, dias[3], [], proc=PROC_ARTICULACAO, unidade=u, **quem(0))
+    atividade_coletiva(m, dias[1], fats[:4], proc=PROC_PROTAGONISMO, unidade=u, **quem(1))
+    atividade_coletiva(m, dias[2], [], proc=PROC_APOIO_RESIDENCIAL, unidade=u, **quem(3))
+    atividade_coletiva(m, dias[2], fats[4:7], proc=PROC_MATRICIAMENTO, unidade=u, **quem(0))
+    atividade_coletiva(m, dias[4], [], proc=PROC_MATRICIAMENTO_URGENCIA, unidade=u, nu_participantes=5, **quem(3))
 
 
 def monta_massa():
@@ -353,7 +476,13 @@ def grava(cur, massa):
 
 
 def main():
+    ap = argparse.ArgumentParser(description="Popula o banco SIMULADO com dados fictícios")
+    ap.add_argument("--importacao", metavar="UNIDADE",
+                    help="acrescenta BPA de 11/2026 e RAAS de 10 e 11/2026 no CNES da unidade, com pessoas fictícias")
+    args = ap.parse_args()
     massa = monta_massa()
+    if args.importacao:
+        monta_importacao(massa, carrega_config(args.importacao)["cnes"])
     with conecta() as conn, conn.cursor() as cur:
         confirma_banco_simulado(cur)
         grava(cur, massa)

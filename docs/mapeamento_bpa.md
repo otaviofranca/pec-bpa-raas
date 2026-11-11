@@ -4,7 +4,7 @@
 
 Layout: [layout_bpa.md](layout_bpa.md). Consultas em `sql/`. Status explicados em [mapeamento_raas.md](mapeamento_raas.md). Pendências: [pendencias_fms.md](pendencias_fms.md).
 
-Regra de paciente: **CPF ou CNS, nunca os dois.** Mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante.
+Regra de paciente: **CPF ou CNS, nunca os dois.** CPF válido tem prioridade (decisão do responsável). Mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante. No BPA-I, paciente sem os dois também é erro bloqueante, mesmo sem exigência do SIGTAP; o número pode ser digitado na janela (`dados/complementos/`).
 
 ## Linha 01: cabeçalho
 
@@ -60,7 +60,7 @@ Uma linha por ação de `sql/acoes_*.sql`.
 | 10 | prd-cnspac | | `tb_cidadao.nu_cns` | Valida DV; brancos se usar CPF | MAPA |
 | 11 | prd-sexo | | `tb_cidadao.no_sexo` | Primeira letra | MAPA, incerto |
 | 12 | prd-ibge | | `tb_localidade.co_ibge` | 6 primeiros dígitos | MAPA |
-| 13 | prd-cid | | `sql/cids_competencia.sql` | CID do atendimento | MAPA, incerto |
+| 13 | prd-cid | | `sql/cids_competencia.sql` | CID aceito pelo SIGTAP: primeiro o do atendimento, depois o mais recente do paciente | MAPA + SIGTAP, incerto |
 | 14 | prd-idade | | `tb_cidadao.dt_nascimento` | Idade na data do atendimento | CALC |
 | 15 | prd-qt | | Sem coluna de quantidade nos fatos | Cada linha vale 1 | CALC, incerto |
 | 16 | prd-caten | | Não existe no PEC; `bpa.carater_padrao` = 01 | Manual do BPA: obrigatório | CONFIG, PENDENTE |
@@ -85,7 +85,7 @@ Uma linha por ação de `sql/acoes_*.sql`.
 | 35 | prd_ddtel_pcnte | | `tb_cidadao.nu_telefone_*` | Dígitos, até 11 | MAPA |
 | 36 | prd_email_pcnte | | `tb_cidadao.ds_email` | Maior que 40 é erro | MAPA |
 | 37 | prd_ine | X | `tb_dim_equipe.nu_ine`, se `bpa.preenche_ine` = true | Atenção Primária: obrigatório, zeros à esquerda. CAPS (`false`): em branco | MAPA + CONFIG |
-| 38 | prd_cpf_pcnte | | `tb_cidadao.nu_cpf` | Só se o CNS não for usado | MAPA |
+| 38 | prd_cpf_pcnte | | `tb_cidadao.nu_cpf` | Preferencial; brancos só sem CPF válido | MAPA |
 | 38 | prd_situacao_rua | | `tb_fat_cad_individual.st_morador_rua` | Sem informação: branco. Só a partir de 12/2024 | MAPA |
 | 39 | prd_sem_cpf | | `tb_cidadao.st_nao_possui_cpf` | Sem informação: branco. Só a partir de 07/2026 | MAPA |
 | 40 | prd-fim | | CR+LF | | LAYOUT |

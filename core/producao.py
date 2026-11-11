@@ -87,19 +87,22 @@ def aponta_duplicados(grupos, rel, campo_cns, campo_cpf):
                     rel.erro(f"paciente:{co_cidadao}", nome_layout, "PACIENTE_DUPLICADO")
 
 
-def identifica(paciente, reg, rel, campo_cns, campo_cpf, obrigatorio=True, cpf_primeiro=False):
-    """Devolve (cns, cpf) com um só preenchido. Por padrão, CNS tem prioridade."""
+def identifica(paciente, reg, rel, campo_cns, campo_cpf):
+    """Devolve (cns, cpf) com um só preenchido. CPF válido tem prioridade; sem ele, vale o CNS."""
     cns, cpf = so_digitos(paciente["cns"]), so_digitos(paciente["cpf"])
-    if cpf and (cpf_primeiro or not cns):
-        if not cpf_valido(cpf):
-            rel.erro(reg, campo_cpf, "CPF_INVALIDO")
+    if cpf and cpf_valido(cpf):
+        return "", cpf
+    if cns and cns_valido(cns):
+        if cpf:
+            rel.aviso(reg, campo_cpf, "CPF_INVALIDO")
+        return cns, ""
+    if cpf:
+        rel.erro(reg, campo_cpf, "CPF_INVALIDO")
         return "", cpf
     if cns:
-        if not cns_valido(cns):
-            rel.erro(reg, campo_cns, "CNS_INVALIDO")
+        rel.erro(reg, campo_cns, "CNS_INVALIDO")
         return cns, ""
-    if obrigatorio:
-        rel.erro(reg, campo_cns, "SEM_DOCUMENTO")
+    rel.erro(reg, campo_cns, "SEM_DOCUMENTO")
     return "", ""
 
 

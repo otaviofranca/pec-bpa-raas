@@ -38,6 +38,15 @@ python tools/popula_banco_ficticio.py
 python -m pytest
 ```
 
+## Cenário para testar a importação no BPA-Mag
+
+`python tools/popula_banco_ficticio.py --importacao caps_ad` acrescenta, no CNES da unidade, com 4 profissionais fictícios:
+
+- **BPA de 11/2026:** 12 pacientes "TESTE PACIENTE ALFA" a "LIMA" e os 8 procedimentos de BPA do CAPS AD. Gere com `python -m bpa --unidade caps_ad --competencia 202611`.
+- **RAAS de 10/2026 e 11/2026:** 10 pacientes "TESTE PACIENTE MIKE" a "VICTOR", os 10 procedimentos de RAAS, alta, encaminhamento a outro CAPS, óbito, situação de rua, os três tipos de droga, um paciente só com CNS e um que só vai a grupos (CID do mês anterior). Gere com `python -m raas --unidade caps_ad --competencia 202610`. Novembro só gera depois que o DATASUS publicar o BDSIA de 11/2026.
+
+**O arquivo tem CNES real e pessoas inventadas: use só em instalação de teste ou com backup, e nunca envie à FMS.**
+
 ## Casos de erro incluídos
 
 | Cenário | Identificador em `tools/popula_banco_ficticio.py` |

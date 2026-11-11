@@ -3,13 +3,16 @@ import datetime as dt
 import pathlib
 import sys
 
-from core.config import PASTA_CONFIG
+from core.banco import ErroBanco, conecta_somente_leitura, consulta
+from core.config import PASTA_CONFIG, carrega_config
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SISTEMAS = ("raas", "bpa")
 NOMES_MESES = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro",
                "Novembro", "Dezembro")
 NAO_CONCLUIDO = "Não concluído: veja a mensagem abaixo."
+SITUACAO_FALTA, SITUACAO_DIGITADO = "Falta", "Digitado"
+NOME_INDISPONIVEL = "(sem acesso ao banco)"
 AVISO_FALHA ="Erro inesperado no programa. Detalhes omitidos por segurança (LGPD): rode pelo terminal para investigar."
 
 
@@ -42,6 +45,50 @@ def pasta_saida(unidade, competencia, raiz=RAIZ):
 
 def arquivos_gerados(pasta):
     return sorted(p.name for p in pathlib.Path(pasta).glob("*") if p.is_file() and p.name[:2] in ("PA", "AA"))
+
+
+def cnes_da_unidade(unidade):
+    return carrega_config(unidade)["cnes"]
+
+
+def _data_na_tela(aaaammdd):
+    return f"{aaaammdd[6:]}/{aaaammdd[4:6]}/{aaaammdd[:4]}" if len(aaaammdd) == 8 else aaaammdd
+
+
+def pendencias_documento(pasta, sistemas, digitados):
+    """Pacientes para completar: quem falta e quem já foi digitado. Nunca traz o número."""
+    linhas = {}
+    for sistema in sistemas:
+        caminho = pathlib.Path(pasta) / f"pendencias_documento_{sistema}.txt"
+        if not caminho.is_file():
+            continue
+        for texto in caminho.read_text(encoding="utf-8").splitlines()[1:]:
+            paciente, data, procedimento, cbo = texto.split(";")
+            linhas.setdefault(paciente, {"paciente": paciente, "data": _data_na_tela(data), "procedimento": procedimento,
+                                         "cbo": cbo, "situacao": SITUACAO_FALTA})
+    for paciente in digitados:
+        linha = linhas.setdefault(paciente, {"paciente": paciente, "data": "", "procedimento": "", "cbo": ""})
+        linha["situacao"] = SITUACAO_DIGITADO
+    return sorted(linhas.values(), key=lambda l: (l["situacao"] != SITUACAO_FALTA, l["paciente"]))
+
+
+def nomes_dos_pacientes(ids):
+    """Busca os nomes na hora, só para a tela de digitação. Nada é gravado; sem banco, devolve vazio."""
+    try:
+        conn = conecta_somente_leitura()
+        try:
+            linhas = consulta(conn, "nomes_pacientes", {"ids_cidadao": [int(i) for i in ids]})
+        finally:
+            conn.close()
+    except (ErroBanco, ImportError):
+        return {}
+    return {str(l["co_cidadao"]): l["nome"] for l in linhas}
+
+
+def inclui_nomes(linhas, nomes):
+    for linha in linhas:
+        linha["nome"] = nomes.get(linha["paciente"]) or NOME_INDISPONIVEL
+    return linhas
 
 
 class FiltroSaida:

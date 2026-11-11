@@ -124,8 +124,8 @@ def test_remessa_individual():
     assert cab["cbc_lin"] == "000002" and cab["cbc_flh"] == "000001"
     assert int(cab["cbc_smt_vrf"]) == controle_bpa([("0301080232", 1)])
     assert i["prd_flh"] == "001" and i["prd_seq"] == "01" and i["prd_idade"] == "046"
-    assert i["prd_ibge"] == "221100" and i["prd_cid"] == "F200" and i["prd_cpf_pcnte"].strip() == ""
-    assert i["prd_cnspac"] == cns_ficticio(1000) and i["prd_srv"] == "115" and i["prd_clf"] == "002"
+    assert i["prd_ibge"] == "221100" and i["prd_cid"] == "F200" and i["prd_cpf_pcnte"] == cpf_ficticio(1)
+    assert i["prd_cnspac"].strip() == "" and i["prd_srv"] == "115" and i["prd_clf"] == "002"
     assert contagem["linhas_i"] == 1 and contagem["linhas_c"] == 0
 
 
@@ -246,11 +246,26 @@ def test_cpf_quando_nao_ha_cns():
     assert i["prd_cnspac"].strip() == "" and i["prd_cpf_pcnte"] == cpf_ficticio(1) and not rel.tem_erros
 
 
-def test_sem_documento_so_bloqueia_quando_sigtap_exige():
-    sem = dados_base(pacientes={11: paciente_base(cns=None, cpf=None)})
-    assert not monta(sem)[2].tem_erros
-    exige = dados_base(acoes=[acao_base(1, "0000000020")], pacientes={11: paciente_base(cns=None, cpf=None)})
-    assert "SEM_DOCUMENTO" in codigos(monta(exige)[2])
+def test_sem_documento_bloqueia_bpa_i_mesmo_sem_exigencia_do_sigtap():
+    rel = monta(dados_base(pacientes={11: paciente_base(cns=None, cpf=None)}))[2]
+    assert [(o[1], o[3]) for o in rel.erros] == [("paciente:1", "SEM_DOCUMENTO")]
+
+
+def test_cns_quando_cpf_invalido():
+    linhas, _, rel, layout = monta(dados_base(pacientes={11: paciente_base(cpf="12345678900")}))
+    i = interpreta_linha(layout["03"], linhas[1])
+    assert i["prd_cnspac"] == cns_ficticio(1000) and i["prd_cpf_pcnte"].strip() == "" and not rel.tem_erros
+    assert "CPF_INVALIDO" in {o[3] for o in rel.avisos}
+
+
+def test_atributo_058_com_cpf_invalido_bloqueia():
+    d = dados_base(acoes=[acao_base(1, "0000000047")], pacientes={11: paciente_base(cpf="12345678900")})
+    assert "CAMPO_OBRIGATORIO" in codigos(monta(d)[2])
+
+
+def test_sem_documento_nao_afeta_bpa_c():
+    d = dados_base(acoes=[acao_base(1, "0301080259")], pacientes={11: paciente_base(cns=None, cpf=None)})
+    assert not monta(d)[2].tem_erros
 
 
 def test_atributo_058_prioriza_cpf():
@@ -278,7 +293,7 @@ def test_servico_indefinido_so_bloqueia_com_038():
 
 @pytest.mark.parametrize("ajuste,codigo", [
     (dict(data_nascimento=None), "CAMPO_OBRIGATORIO"),
-    (dict(cns="700000000000000"), "CNS_INVALIDO"),
+    (dict(cns="700000000000000", cpf=None), "CNS_INVALIDO"),
     (dict(sexo=None), "CAMPO_OBRIGATORIO"),
     (dict(municipio_ibge=None), "CAMPO_OBRIGATORIO"),
     (dict(raca_ms="05"), "ETNIA_OBRIGATORIA"),

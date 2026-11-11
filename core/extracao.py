@@ -10,6 +10,17 @@ def _por_chave(linhas, chave):
     return {linha[chave]: linha for linha in linhas}
 
 
+def _cids_historico(conn, parametros, pacientes):
+    """CIDs anteriores à competência, agrupados por co_cidadao."""
+    por_cidadao = collections.defaultdict(list)
+    for linha in consulta(conn, "cids_historico", parametros):
+        paciente = pacientes.get(linha["id_fat_cidadao"]) or {}
+        co_cidadao = linha["co_cidadao"] or paciente.get("co_cidadao")
+        if co_cidadao is not None:
+            por_cidadao[co_cidadao].append(linha)
+    return por_cidadao
+
+
 def extrai(conn, cnes, competencia):
     inicio, fim = limites_competencia(competencia)
     periodo = {"cnes": cnes, "inicio": inicio, "fim": fim}
@@ -26,12 +37,14 @@ def extrai(conn, cnes, competencia):
     for linha in consulta(conn, "desfecho_competencia", periodo):
         desfechos[linha["id_fat_cidadao"]].append(linha)
     primeira = consulta(conn, "primeira_acao_unidade", {"cnes": cnes, "ids_fat_cidadao": ids_fat})
+    historico = {"cnes": cnes, "inicio": inicio, "ids_fat_cidadao": ids_fat, "ids_cidadao": ids_cidadao}
 
     return {
         "acoes": acoes,
         "atividades": consulta(conn, "atividades_coletivas", periodo),
         "pacientes": pacientes,
         "cids": cids,
+        "cids_historico": _cids_historico(conn, historico, pacientes),
         "desfechos": desfechos,
         "primeira_acao": {l["id_fat_cidadao"]: l["data_aaaammdd"] for l in primeira},
         "cadastros": _por_chave(consulta(conn, "cadastro_individual_recente", por_cidadao), "co_cidadao"),

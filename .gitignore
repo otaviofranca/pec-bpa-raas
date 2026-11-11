@@ -8,6 +8,7 @@ referencia_real/
 saida/
 entrada/
 dados/cnes/
+dados/complementos/
 
 # Repositório externo, com Git próprio
 esus-mapeamento-sql/

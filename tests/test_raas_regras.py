@@ -112,8 +112,43 @@ def acao_base(id_tecnico=1, **ajustes):
 def dados_base(pacientes=None, acoes=None):
     pacientes = pacientes or {11: paciente_base()}
     return dict(acoes=acoes or [acao_base()], pacientes=pacientes,
-                cids={11: [dict(id_tecnico=1, cid="F200", data_aaaammdd=20261010)]}, desfechos={},
+                cids={11: [dict(id_tecnico=1, cid="F200", data_aaaammdd=20261010)]}, cids_historico={}, desfechos={},
                 primeira_acao={11: 20250301}, cadastros={}, situacao_rua={}, condicoes={}, vinculos={})
+
+
+def historico(*cids):
+    return [dict(id_tecnico=i, cid=cid, data_aaaammdd=data) for i, (cid, data) in enumerate(cids, start=1)]
+
+
+def test_sem_cid_no_mes_usa_o_mais_recente_do_historico():
+    d = dados_base()
+    d["cids"], d["cids_historico"] = {}, {1: historico(("F200", 20260101), ("F102", 20260901))}
+    linhas, _, rel, layout = monta(d)
+    pac = interpreta_linha(layout["15"], linhas[1])
+    assert not rel.tem_erros and "CID_DO_HISTORICO" in {o[3] for o in rel.avisos}
+    assert pac["pap_cidp"].strip() == "F102" and pac["pap_cids1"].strip() == ""
+    assert pac["ras_usu_droga"] == "S" and pac["ras_usu_tipo_droga"].strip() == "A"
+
+
+def test_cid_do_mes_tem_prioridade_sobre_o_historico():
+    d = dados_base()
+    d["cids_historico"] = {1: historico(("F102", 20260901))}
+    linhas, _, rel, layout = monta(d)
+    assert interpreta_linha(layout["15"], linhas[1])["pap_cidp"].strip() == "F200"
+    assert "CID_DO_HISTORICO" not in {o[3] for o in rel.avisos}
+
+
+def test_historico_prefere_cid_aceito_pelo_sigtap():
+    d = dados_base(acoes=[acao_base(1, procedimento="0301080194")])
+    d["cids"], d["cids_historico"] = {}, {1: historico(("F102", 20260101), ("F999", 20260901))}
+    linhas, _, rel, layout = monta(d)
+    assert interpreta_linha(layout["15"], linhas[1])["pap_cidp"].strip() == "F102"
+
+
+def test_sem_cid_no_mes_e_no_historico_bloqueia():
+    d = dados_base()
+    d["cids"] = {}
+    assert ("paciente:1", "pap_cidp", "CAMPO_OBRIGATORIO") in {(o[1], o[2], o[3]) for o in monta(d)[2].erros}
 
 
 def monta(dados, layout=None):
@@ -133,7 +168,8 @@ def test_remessa_valida_tem_tamanhos_e_controle_corretos():
     assert cab["cbc_lin"] == "000001" and cab["cbc_bdversao"] == "202610a"
     assert int(cab["cbc_smt_vrf"]) == controle_raas([("0301080208", "1")], [("9999990", pac["ras_cnspct"])])
     assert pac["ras_dtiinval"] == "20250301" and acao["ras_dtiinval"] == "20250301"
-    assert pac["ras_cpfpct"] == "0" * 11 and pac["ras_origempcn"] == "01"
+    assert pac["ras_cnspct"] == "0" * 15 and pac["ras_cpfpct"] == cpf_ficticio(1) and acao["ras_cpfpct"] == cpf_ficticio(1)
+    assert pac["ras_origempcn"] == "01"
     assert pac["ras_motsaida"] == "21" and pac["ras_dest_paciente"] == "00"
     assert pac["ras_total_acoes"] == "00001" and pac["ras_munpcnte"] == "2211001"
     assert acao["ras_srv"] == "115" and acao["ras_class"] == "002" and acao["ras_org"] == "EXT"
@@ -223,7 +259,7 @@ def codigos_erro(rel):
 
 
 @pytest.mark.parametrize("ajuste,codigo", [
-    (dict(cns="700000000000000"), "CNS_INVALIDO"),
+    (dict(cns="700000000000000", cpf=None), "CNS_INVALIDO"),
     (dict(cns=None, cpf=None), "SEM_DOCUMENTO"),
     (dict(cns=None, cpf="12345678900"), "CPF_INVALIDO"),
     (dict(data_nascimento=None), "CAMPO_OBRIGATORIO"),
@@ -235,6 +271,19 @@ def codigos_erro(rel):
 def test_erros_de_paciente(ajuste, codigo):
     _, _, rel, _ = monta(dados_base(pacientes={11: paciente_base(**ajuste)}))
     assert codigo in codigos_erro(rel)
+
+
+def test_cpf_valido_dispensa_cns_invalido():
+    linhas, _, rel, layout = monta(dados_base(pacientes={11: paciente_base(cns="700000000000000")}))
+    pac = interpreta_linha(layout["15"], linhas[1])
+    assert not rel.tem_erros and pac["ras_cpfpct"] == cpf_ficticio(1) and pac["ras_cnspct"] == "0" * 15
+
+
+def test_cpf_invalido_com_cns_valido_usa_o_cns_e_avisa():
+    linhas, _, rel, layout = monta(dados_base(pacientes={11: paciente_base(cpf="12345678900")}))
+    pac = interpreta_linha(layout["15"], linhas[1])
+    assert not rel.tem_erros and "CPF_INVALIDO" in {o[3] for o in rel.avisos}
+    assert pac["ras_cnspct"] == cns_ficticio(1000) and pac["ras_cpfpct"] == "0" * 11
 
 
 @pytest.mark.parametrize("ajuste,codigo", [

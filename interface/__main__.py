@@ -11,11 +11,82 @@ import time
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from core import complementos
+from core.config import ErroConfig
 from interface import acoes
 
 COLUNAS = (("sistema", "Sistema", 60), ("nivel", "Nível", 60), ("registro", "Registro", 130), ("campo", "Campo", 120),
            ("mensagem", "O que aconteceu", 480))
+COLUNAS_DOCUMENTO = (("nome", "Nome", 240), ("paciente", "ID", 60), ("data", "Atendimento", 85), ("procedimento", "Procedimento", 95),
+                     ("cbo", "CBO", 60), ("situacao", "Situação", 70))
+AJUDA_DOCUMENTO = ("Pacientes sem CNS e sem CPF no PEC. O nome aparece só nesta tela e não é gravado: confira se o documento "
+                   "é da pessoa certa. Se o PEC for corrigido depois, vale o número do PEC.")
 SEM_CONSOLE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+class Documentos:
+    """Digitação do CNS ou CPF que falta. O número salvo nunca volta a aparecer na tela."""
+
+    def __init__(self, pai, cnes, linhas, ao_fechar, pasta=complementos.PASTA):
+        self.cnes, self.pasta, self.ao_fechar, self.alterou = cnes, pasta, ao_fechar, False
+        self.jan = tk.Toplevel(pai)
+        self.jan.title("Completar CNS ou CPF")
+        self.jan.geometry("680x380")
+        self.jan.transient(pai)
+        self.jan.protocol("WM_DELETE_WINDOW", self.fecha)
+        ttk.Label(self.jan, text=AJUDA_DOCUMENTO, wraplength=650).pack(anchor="w", padx=10, pady=(10, 6))
+        self._tabela(linhas)
+        self._rodape()
+
+    def _tabela(self, linhas):
+        self.tabela = ttk.Treeview(self.jan, columns=[c[0] for c in COLUNAS_DOCUMENTO], show="headings", selectmode="browse")
+        for nome, titulo, largura in COLUNAS_DOCUMENTO:
+            self.tabela.heading(nome, text=titulo)
+            self.tabela.column(nome, width=largura, anchor="w")
+        for linha in linhas:
+            self.tabela.insert("", "end", iid=linha["paciente"], values=[linha[c[0]] for c in COLUNAS_DOCUMENTO])
+        self.tabela.pack(fill="both", expand=True, padx=10)
+        self.tabela.selection_set(self.tabela.get_children()[0])
+
+    def _rodape(self):
+        quadro = ttk.Frame(self.jan, padding=10)
+        quadro.pack(fill="x")
+        self.numero = tk.StringVar()
+        ttk.Label(quadro, text="CNS (15 dígitos) ou CPF (11)").pack(side="left", padx=(0, 8))
+        ttk.Entry(quadro, textvariable=self.numero, width=20).pack(side="left", padx=(0, 8))
+        for texto, funcao in (("Salvar", self.salvar), ("Remover", self.remover), ("Fechar", self.fecha)):
+            ttk.Button(quadro, text=texto, command=funcao, width=9).pack(side="left", padx=(0, 6))
+
+    def _selecionado(self):
+        selecao = self.tabela.selection()
+        return selecao[0] if selecao else None
+
+    def salvar(self):
+        paciente = self._selecionado()
+        if paciente is None:
+            messagebox.showwarning("Paciente", "Selecione o paciente na lista.", parent=self.jan)
+            return
+        if complementos.salva(self.cnes, paciente, self.numero.get(), self.pasta) is None:
+            messagebox.showerror("Número inválido", "Confira os dígitos do CNS (15) ou do CPF (11).", parent=self.jan)
+            return
+        self.tabela.set(paciente, "situacao", acoes.SITUACAO_DIGITADO)
+        self.numero.set("")
+        self.alterou = True
+
+    def remover(self):
+        paciente = self._selecionado()
+        if paciente is None or self.tabela.set(paciente, "situacao") != acoes.SITUACAO_DIGITADO:
+            return
+        complementos.remove(self.cnes, paciente, self.pasta)
+        self.alterou = True
+        if self.tabela.set(paciente, "data"):
+            self.tabela.set(paciente, "situacao", acoes.SITUACAO_FALTA)
+        else:
+            self.tabela.delete(paciente)
+
+    def fecha(self):
+        self.jan.destroy()
+        self.ao_fechar(self.alterou)
 
 
 class Janela:
@@ -52,9 +123,10 @@ class Janela:
         quadro = ttk.Frame(self.raiz, padding=(10, 5))
         quadro.pack(fill="x")
         self.botoes = []
-        for texto, funcao in (("Atualizar CNES", self.atualizar_cnes), ("Validar", self.validar), ("Gerar arquivos", self.gerar),
+        for texto, funcao in (("Atualizar CNES", self.atualizar_cnes), ("Validar", self.validar),
+                              ("Completar CNS/CPF", self.completar_documentos), ("Gerar arquivos", self.gerar),
                               ("Abrir pasta", self.abrir_pasta)):
-            botao = ttk.Button(quadro, text=texto, command=funcao, width=16)
+            botao = ttk.Button(quadro, text=texto, command=funcao, width=18)
             botao.pack(side="left", padx=(0, 8))
             self.botoes.append(botao)
         self.barra = ttk.Progressbar(quadro, mode="determinate", length=160)
@@ -111,6 +183,26 @@ class Janela:
                 "Atualizar CNES", "A busca leva de 13 a 22 minutos quando há base nova. Precisa de internet. Continuar?"):
             self.sistemas_rodados = ()
             self._inicia([acoes.comando_cnes(self.unidade.get(), self._competencia())], "Atualizando o CNES")
+
+    def completar_documentos(self):
+        if not self._pode_rodar(exige_sistema=False):
+            return
+        try:
+            cnes = acoes.cnes_da_unidade(self.unidade.get())
+        except ErroConfig as e:
+            messagebox.showerror("Configuração", str(e))
+            return
+        pasta = acoes.pasta_saida(self.unidade.get(), self._competencia())
+        linhas = acoes.pendencias_documento(pasta, acoes.SISTEMAS, complementos.carrega(cnes))
+        if linhas:
+            nomes = acoes.nomes_dos_pacientes(l["paciente"] for l in linhas)
+            Documentos(self.raiz, cnes, acoes.inclui_nomes(linhas, nomes), self._apos_documentos)
+        else:
+            messagebox.showinfo("CNS e CPF", "Nenhum paciente sem CNS e sem CPF neste mês. Clique em Validar para atualizar a lista.")
+
+    def _apos_documentos(self, alterou):
+        if alterou:
+            self.situacao.set("Documentos salvos. Clique em Validar de novo.")
 
     def abrir_pasta(self):
         pasta = acoes.pasta_saida(self.unidade.get(), self._competencia())
