@@ -120,7 +120,7 @@ Mesmo padrão. Decidir comigo, por procedimento SIGTAP, se vai em BPA-C (consoli
 - O banco simulado desta máquina roda num PostgreSQL de pasta temporária do Claude (porta 55432), que some ou se danifica entre sessões; se faltar, recriar pelo `db_simulado/` e por `tools/popula_banco_ficticio.py` (com `--importacao caps_ad` para o cenário de novembro).
 - Dicionário de dados para apresentar à chefia: documento no Claude Docs "Dicionário de dados: BPA e RAAS a partir do PEC" (https://claude.ai/artifact/KdJRBkFCVdA8yhL2TqqaUJ). Atualizar se regras mudarem.
 - Ideias oferecidas e não decididas: aviso no relatório quando paciente do CAPS AD sair como não usuário de drogas.
-- Alterações desde o commit `68f1baf` ainda sem commit; commit só quando o responsável pedir.
+- Repositório no GitHub (privado, recomendado): https://github.com/otaviofranca/pec-bpa-raas, branch `main`, enviado em 11/11/2026. Commit e push só quando o responsável pedir. Antes de cada envio, conferir que `.env`, `referencia_real/`, `saida/`, `dados/cnes/` e `dados/complementos/` continuam fora do Git.
 
 === FIM ===
 
