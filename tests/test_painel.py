@@ -7,9 +7,9 @@ import threading
 import pytest
 
 import popula_banco_ficticio as pop
-from core.banco import ErroBanco, conecta_somente_leitura
-from core.relatorio import Relatorio
-from interface import acoes, servico, servidor
+from pec_bpa_raas.core.banco import ErroBanco, conecta_somente_leitura
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.interface import servico, servidor
 
 
 def test_inicio_sugere_o_mes_anterior_e_o_caps_ad():
@@ -50,7 +50,7 @@ def test_nome_aparece_na_tela_e_texto_de_erro_inesperado_nao(monkeypatch, tmp_pa
     r = servico.processa("caps_ad", "202610", True, raiz=tmp_path, conecta=ConexaoFalsa, nomes=lambda ids: {"7": "TESTE PESSOA"})
     erro = r["sistemas"]["raas"]["ocorrencias"][0]
     assert (erro["quem"], erro["campo"], erro["mensagem"]) == ("TESTE PESSOA", "Raça/cor", "Campo obrigatório vazio")
-    assert r["sistemas"]["bpa"] == {"falha": acoes.AVISO_FALHA}
+    assert r["sistemas"]["bpa"] == {"falha": servico.AVISO_FALHA}
     assert "secreto" not in json.dumps(r)
 
 

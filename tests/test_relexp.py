@@ -1,10 +1,10 @@
 """RELEXP.PRN do BPA, com órgão e totais fictícios."""
 import datetime as dt
 
-from bpa.relexp import IDENTIFICACAO, monta_relexp
-from core import bdsia
-from core.layout import carrega_layout, monta_linha
-from core.relatorio import Relatorio
+from pec_bpa_raas.bpa.relexp import IDENTIFICACAO, monta_relexp
+from pec_bpa_raas.core import bdsia
+from pec_bpa_raas.core.layout import carrega_layout, monta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
 
 AJUSTES = {"01": {"campos": {"cbc_versao": {"fim": 126}, "cbc_fim": {"ini": 127, "fim": 128}}}}
 

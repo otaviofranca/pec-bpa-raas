@@ -13,7 +13,7 @@ destino_nome: "FUNDACAO MUNICIPAL DE SAUDE"
 destino_indicador: "M"
 sigtap_automatico: true  # A cada execução, baixa a tabela SIGTAP da competência se houver versão nova.
 conferir_cnes: true  # Confere profissional, CBO e serviço com a última base salva; só gera avisos.
-municipio_ibge: "221100"  # Teresina, usado por tools/atualiza_cnes.py para localizar a unidade.
+municipio_ibge: "221100"  # Teresina, usado pelo comando cnes para localizar a unidade na base do CNES.
 
 # Só estes procedimentos entram nos arquivos. Os demais ficam de fora e aparecem como aviso no relatório.
 # Retire esta lista para aceitar todos os procedimentos do SIGTAP.

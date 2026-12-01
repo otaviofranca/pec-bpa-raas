@@ -1,0 +1,12 @@
+# Ferramentas de desenvolvimento (testes, cobertura e lint) com versões fixas, além das de execução.
+# Uso: python -m pip install -r requirements-dev.txt && python -m pip install --no-deps -e .
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+ruff==0.17.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+pygments==2.21.0
+colorama==0.4.6 ; sys_platform == "win32"

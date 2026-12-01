@@ -15,10 +15,10 @@ import pathlib
 
 import pytest
 
-from core.controle import controle_bpa, controle_raas
-from core.layout import Campo, Linha, carrega_layout, formata_campo, interpreta_linha
-from core.relatorio import Relatorio
-from core.validadores import cbo_valido, cid_valido, cns_valido, normaliza_cid, sigtap_valido
+from pec_bpa_raas.core.controle import controle_bpa, controle_raas
+from pec_bpa_raas.core.layout import Campo, Linha, carrega_layout, formata_campo, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.core.validadores import cbo_valido, cid_valido, cns_valido, normaliza_cid, sigtap_valido
 
 PASTA = pathlib.Path(__file__).resolve().parent.parent / "referencia_real"
 MARCADORES = {b"01#BPA#": "bpa", b"01#RAS#": "raas"}
@@ -105,7 +105,7 @@ def _sem_detalhes(funcao):
     def protegida(*args):
         try:
             return funcao(*args)
-        except Exception:
+        except Exception:  # noqa: BLE001 - a mensagem original pode trazer trecho de arquivo real
             raise AssertionError("Falha interna na leitura; detalhes omitidos (LGPD)") from None
     return protegida
 

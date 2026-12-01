@@ -3,10 +3,10 @@ import datetime as dt
 import pathlib
 
 import test_raas_regras as base
-from core.layout import carrega_layout, interpreta_linha
-from core.relatorio import Relatorio
-from raas import gerador
-from raas.protocolo import IDENTIFICACAO, grava_protocolo, monta_protocolo, nome_protocolo
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.raas import gerador
+from pec_bpa_raas.raas.protocolo import IDENTIFICACAO, grava_protocolo, monta_protocolo, nome_protocolo
 
 MOMENTO = dt.datetime(2026, 11, 27, 9, 5, 3)
 

@@ -1,15 +1,14 @@
 @echo off
+rem Abre a tela do sistema (o mesmo que: python -m pec_bpa_raas tela).
+rem Primeira vez neste computador: de dois cliques em "Instalar sistema.bat".
 cd /d "%~dp0"
-set PY=python
-set PYW=pythonw
-if exist ".venv\Scripts\python.exe" (
-    set PY=.venv\Scripts\python.exe
-    set PYW=.venv\Scripts\pythonw.exe
-)
-"%PY%" -c "import yaml, psycopg" 2>nul
-if errorlevel 1 (
-    echo Falta instalar o sistema. Veja a secao Instalacao do README.md.
-    pause
-    exit /b 1
-)
-start "" "%PYW%" -m interface
+if not exist ".venv\Scripts\pythonw.exe" goto falta
+".venv\Scripts\python.exe" -c "import pec_bpa_raas, yaml, psycopg" 2>nul
+if errorlevel 1 goto falta
+start "" ".venv\Scripts\pythonw.exe" -m pec_bpa_raas tela
+exit /b 0
+
+:falta
+echo Falta instalar o sistema: de dois cliques em "Instalar sistema.bat".
+pause
+exit /b 1

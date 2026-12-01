@@ -6,15 +6,15 @@ import pytest
 
 import test_bpa_regras as bpa_base
 import test_raas_regras as raas_base
-from bpa import gerador as bpa_gerador
-from core import complementos, glosas
-from core.controle import controle_bpa
-from core.layout import carrega_layout, interpreta_linha
-from core.relatorio import Relatorio
-from interface import ficha, servico
-from interface.glosas_tela import Glosas
+from pec_bpa_raas.bpa import gerador as bpa_gerador
+from pec_bpa_raas.core import complementos, glosas
+from pec_bpa_raas.core.controle import controle_bpa
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.interface import ficha, servico
+from pec_bpa_raas.interface.glosas_tela import Glosas
+from pec_bpa_raas.raas import gerador as raas_gerador
 from popula_banco_ficticio import cns_ficticio, cpf_ficticio
-from raas import gerador as raas_gerador
 
 SEM_AUTORIZACAO = {"15": {"campos": {"ras_autorizacao": {"obrigatorio": False}}}}
 
@@ -90,17 +90,17 @@ def _bpa(consolidado, linhas=None):
     correcoes, rel = glosas.Correcoes(linhas), Relatorio()
     layout = carrega_layout("bpa")
     saida, folhas, somas = bpa_gerador.linhas_consolidado(consolidado, bpa_base.CFG, "202610", layout, rel, correcoes, bpa_base.SIGTAP)
-    return [interpreta_linha(layout["02"], l) for l in saida], somas, rel, correcoes
+    return [interpreta_linha(layout["02"], linha) for linha in saida], somas, rel, correcoes
 
 
 def test_correcao_no_consolidado_junta_linhas_iguais_e_refaz_o_controle():
     consolidado = {("251510", "0301080259", 0): 2, ("223505", "0301080259", 0): 3}
     sigtap = {**bpa_base.SIGTAP}
     linhas, somas, rel, _ = _bpa(consolidado)
-    assert [l["prd_qt"] for l in linhas] == ["000003", "000002"] and controle_bpa(somas)
+    assert [linha["prd_qt"] for linha in linhas] == ["000003", "000002"] and controle_bpa(somas)
     chave = "bpac:223505:0301080259:0"
     linhas, somas, rel, _ = _bpa(consolidado, {chave: {"prd_cbo": troca("223505", "251510")}})
-    assert [(l["prd_cbo"], l["prd_qt"]) for l in linhas] == [("251510", "000005")] and somas == [("0301080259", 5)]
+    assert [(linha["prd_cbo"], linha["prd_qt"]) for linha in linhas] == [("251510", "000005")] and somas == [("0301080259", 5)]
     assert not rel.tem_erros, rel.resumo()
     assert sigtap == bpa_base.SIGTAP
 

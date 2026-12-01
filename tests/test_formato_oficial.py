@@ -1,8 +1,8 @@
 """Formato que os programas oficiais gravam (BPA-Mag 05.00, RAAS 02.35 e RAAS3 03.00), aplicado pela configuração."""
-from bpa.__main__ import ajustes_da_unidade
-from core.config import ajustes_layout, carrega_config
-from core.layout import carrega_layout, formata_campo, interpreta_linha, monta_linha
-from core.relatorio import Relatorio
+from pec_bpa_raas.bpa.__main__ import ajustes_da_unidade
+from pec_bpa_raas.core.config import ajustes_layout, carrega_config
+from pec_bpa_raas.core.layout import carrega_layout, formata_campo, interpreta_linha, monta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
 
 
 def _cfg():

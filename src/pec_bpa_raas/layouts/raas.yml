@@ -1,0 +1,630 @@
+# GERADO por tools/gera_specs.py. Não edite à mão.
+layout: raas
+fonte: docs/especificacao/layout_raas.md
+linhas:
+  '01':
+    campos:
+    - nome: cbc_codlinha
+      ini: 1
+      fim: 2
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      fixo: '01'
+    - nome: cbc_hdr
+      ini: 3
+      fim: 7
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      fixo: '#RAS#'
+    - nome: cbc_mvm
+      ini: 8
+      fim: 13
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_lin
+      ini: 14
+      fim: 19
+      obrigatorio: true
+      tipo: ALFA
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: cbc_smt_vrf
+      ini: 20
+      fim: 23
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: cbc_rsp
+      ini: 24
+      fim: 53
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_sgl
+      ini: 54
+      fim: 59
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_cgccpf
+      ini: 60
+      fim: 73
+      obrigatorio: true
+      tipo: ALFA
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: cbc_dst
+      ini: 74
+      fim: 113
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_dst_in
+      ini: 114
+      fim: 114
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - M
+      - E
+    - nome: cbc_dtger
+      ini: 115
+      fim: 122
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_versao
+      ini: 123
+      fim: 127
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: filler
+      ini: 128
+      fim: 137
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      fixo: '0000000000'
+    - nome: cbc_bdversao
+      ini: 138
+      fim: 144
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      maiusculas: false
+    - nome: cbc_fim
+      ini: 145
+      fim: 159
+      obrigatorio: true
+      tipo: CRLF
+  '15':
+    campos:
+    - nome: ras_codlinha_ad_corpo
+      ini: 1
+      fim: 2
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+      fixo: '15'
+    - nome: ras_coduf
+      ini: 3
+      fim: 4
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_cmp
+      ini: 5
+      fim: 10
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_codcnes
+      ini: 11
+      fim: 17
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_cnspct
+      ini: 18
+      fim: 32
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: zeros
+    - nome: ras_dtiinval
+      ini: 33
+      fim: 40
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_dtfimval
+      ini: 41
+      fim: 48
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_nomepcnte
+      ini: 49
+      fim: 78
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_npront
+      ini: 79
+      fim: 88
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_nomemae
+      ini: 89
+      fim: 118
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_logpcnte
+      ini: 119
+      fim: 148
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_numpcnte
+      ini: 149
+      fim: 153
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_cplpcnte
+      ini: 154
+      fim: 163
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_ceppcnte
+      ini: 164
+      fim: 171
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_munpcnte
+      ini: 172
+      fim: 178
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_datanascim
+      ini: 179
+      fim: 186
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_sexopcnte
+      ini: 187
+      fim: 187
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - M
+      - F
+    - nome: ras_raca
+      ini: 188
+      fim: 189
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+    - nome: ras_nomeresp
+      ini: 190
+      fim: 219
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_nascpcnte
+      ini: 220
+      fim: 222
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_etnia
+      ini: 223
+      fim: 226
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_telefone
+      ini: 227
+      fim: 237
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_celular
+      ini: 238
+      fim: 248
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_motsaida
+      ini: 249
+      fim: 250
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_dtobitoalta
+      ini: 251
+      fim: 258
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: pap_cidp
+      ini: 259
+      fim: 262
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: pap_cids1
+      ini: 263
+      fim: 266
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: pap_cids2
+      ini: 267
+      fim: 270
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: pap_cids3
+      ini: 271
+      fim: 274
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_cidca
+      ini: 275
+      fim: 278
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_carate
+      ini: 279
+      fim: 280
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+      - '06'
+    - nome: ras_origempcn
+      ini: 281
+      fim: 282
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+      - '06'
+    - nome: ras_cobertura_esf
+      ini: 283
+      fim: 283
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: &id001
+      - S
+      - N
+    - nome: ras_cnes_esd
+      ini: 284
+      fim: 290
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_total_acoes
+      ini: 291
+      fim: 295
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_dest_paciente
+      ini: 296
+      fim: 297
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - '00'
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+    - nome: ras_org
+      ini: 298
+      fim: 300
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: &id002
+      - RAS
+      - EXT
+    - nome: ras_situacao_rua
+      ini: 301
+      fim: 301
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id001
+    - nome: ras_usu_droga
+      ini: 302
+      fim: 302
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id001
+    - nome: ras_usu_tipo_droga
+      ini: 303
+      fim: 305
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      caracteres: ACO
+    - nome: ras_autorizacao
+      ini: 306
+      fim: 318
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_bairro
+      ini: 319
+      fim: 348
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: ras_cod_logradouro
+      ini: 349
+      fim: 351
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_email
+      ini: 352
+      fim: 391
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      maiusculas: false
+    - nome: ras_cpfpct
+      ini: 392
+      fim: 402
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: zeros
+    - nome: ras_pct_sem_cpf_rgc
+      ini: 403
+      fim: 403
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id001
+    - nome: ras_filler
+      ini: 404
+      fim: 407
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: as_fim
+      ini: 408
+      fim: 409
+      obrigatorio: true
+      tipo: CRLF
+  '16':
+    campos:
+    - nome: ras_codlinha_ad_acoes
+      ini: 1
+      fim: 2
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      fixo: '16'
+    - nome: ras_coduf
+      ini: 3
+      fim: 4
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_cmp
+      ini: 5
+      fim: 10
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_codcnes
+      ini: 11
+      fim: 17
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_cnspct
+      ini: 18
+      fim: 32
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: zeros
+    - nome: ras_dtiinval
+      ini: 33
+      fim: 40
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_acao
+      ini: 41
+      fim: 50
+      obrigatorio: true
+      tipo: ALFA
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_cbo
+      ini: 51
+      fim: 56
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_cns
+      ini: 57
+      fim: 71
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_dtexec
+      ini: 72
+      fim: 79
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_srv
+      ini: 80
+      fim: 82
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_class
+      ini: 83
+      fim: 85
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_qtd
+      ini: 86
+      fim: 91
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: ras_org
+      ini: 92
+      fim: 94
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id002
+    - nome: ras_local_realizacao
+      ini: 95
+      fim: 95
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - C
+      - T
+    - nome: ras_cpfpct
+      ini: 96
+      fim: 106
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: zeros
+    - nome: ras_filler
+      ini: 107
+      fim: 110
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: ras_fim
+      ini: 111
+      fim: 112
+      obrigatorio: true
+      tipo: CRLF
