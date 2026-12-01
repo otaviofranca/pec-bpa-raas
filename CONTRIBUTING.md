@@ -33,6 +33,7 @@ Para os testes de banco, suba o banco simulado ([banco_simulado.md](docs/operaca
 | Lint | `ruff check src tests tools` |
 | Corrigir ordem dos imports | `ruff check --fix src tests tools` |
 | Segurança (LGPD) | `python tools/verifica_seguranca.py --todos` |
+| Navegação da wiki | `python tools/gera_navegacao_wiki.py` |
 
 Use o Python do `.venv` (ou ative o ambiente). Nunca rode `pytest -l` com `referencia_real/` presente: mostraria valores dos arquivos reais.
 
@@ -45,7 +46,8 @@ Use o Python do `.venv` (ou ative o ambiente). Nunca rode `pytest -l` com `refer
    - [CHANGELOG.md](CHANGELOG.md), em "Não lançado", para toda mudança visível;
    - [docs/decisoes.md](docs/decisoes.md), se uma regra mudou;
    - [docs/situacao.md](docs/situacao.md), com uma entrada no diário;
-   - o documento de operação ou de especificação afetado.
+   - o documento de operação ou de especificação afetado;
+   - a página da [wiki](wiki/README.md) afetada; se a lista ou os títulos das páginas mudaram, rode `python tools/gera_navegacao_wiki.py`.
 5. Faça o commit com mensagem curta em português, no imperativo, com o tipo na frente: `correcao: conta folhas por profissional no BPA-I`. Tipos: `funcionalidade`, `correcao`, `docs`, `testes`, `refatoracao`, `seguranca`, `manutencao`. Sem linha de coautoria de assistente de IA (`Co-Authored-By`), conforme a D06 de [decisoes.md](docs/decisoes.md).
 6. Envio (`git push`) e pull request só quando o responsável pedir. A CI precisa passar.
 
