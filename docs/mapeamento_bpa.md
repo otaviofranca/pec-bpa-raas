@@ -1,10 +1,10 @@
 # Mapeamento BPA: layout → PEC
 
-> **ESQUEMA SIMULADO.** As colunas vêm do mapa `esus-mapeamento-sql` (PEC 5.5.28) e rodaram apenas no banco fictício de `db_simulado/`. **Nada aqui foi confirmado no banco real do PEC.** Ver [verificar_banco_real.md](verificar_banco_real.md).
+> **ESQUEMA SIMULADO.** As colunas vêm do mapa `esus-mapeamento-sql` (PEC 5.6.1; as colunas usadas são iguais na 5.5.28) e rodaram apenas no banco fictício de `db_simulado/`. **Nada aqui foi confirmado no banco real do PEC.** Ver [verificar_banco_real.md](verificar_banco_real.md).
 
 Layout: [layout_bpa.md](layout_bpa.md). Consultas em `sql/`. Status explicados em [mapeamento_raas.md](mapeamento_raas.md). Pendências: [pendencias_fms.md](pendencias_fms.md).
 
-Regra de paciente: **CPF ou CNS, nunca os dois.** CPF válido tem prioridade (decisão do responsável). Mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante. No BPA-I, paciente sem os dois também é erro bloqueante, mesmo sem exigência do SIGTAP; o número pode ser digitado na janela (`dados/complementos/`).
+Regra de paciente: **CPF ou CNS, nunca os dois.** CPF válido tem prioridade (decisão do responsável). Mesmo CNS ou CPF em `co_cidadao` diferentes é erro bloqueante. No BPA-I, paciente sem os dois também é erro bloqueante, mesmo sem exigência do SIGTAP; o número pode ser digitado na ficha da aba Glosas (`dados/complementos/`) e vale em todos os meses até o PEC ser preenchido.
 
 ## Linha 01: cabeçalho
 
@@ -14,7 +14,7 @@ Regra de paciente: **CPF ou CNS, nunca os dois.** CPF válido tem prioridade (de
 | 2 | cbc-hdr | #BPA# | | LAYOUT |
 | 3 | cbc-mvm | Parâmetro `--competencia` | AAAAMM | CALC |
 | 4 | cbc-lin | Linhas de dados + 1 | Os 9 arquivos reais incluem o cabeçalho | CALC, a confirmar no BPA-Mag |
-| 5 | cbc-flh | Números de folha distintos | Observado nos arquivos reais | CALC, a confirmar no BPA-Mag |
+| 5 | cbc-flh | Folhas do BPA-C + folhas de cada profissional no BPA-I | Como conta o BPA-Mag 05.00 | CALC |
 | 6 | cbc-smt-vrf | `core/controle.py` | 9/9 arquivos reais conferem | CALC |
 | 7 | cbc-rsp | `orgao_responsavel` | | CONFIG |
 | 8 | cbc-sgl | `sigla` | | CONFIG |
@@ -22,7 +22,7 @@ Regra de paciente: **CPF ou CNS, nunca os dois.** CPF válido tem prioridade (de
 | 10 | cbc-dst | `destino_nome` | | CONFIG |
 | 11 | cbc-dst-in | `destino_indicador` | | CONFIG, PENDENTE |
 | 12 | cbc_versao | `bpa.versao_sistema` | | CONFIG |
-| 13 | cbc-fim | CR+LF | | LAYOUT |
+| 13 | cbc-fim | CR+LF | Versão em 121–126 e cabeçalho de 128 posições no `caps_ad.yml`, como grava o BPA-Mag | CONFIG |
 
 ## Linha 02: BPA-C consolidado
 

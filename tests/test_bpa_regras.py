@@ -226,7 +226,8 @@ def test_folha_individual_por_profissional_e_limite():
     pares = {(r["prd_cnsmed"], r["prd_flh"], r["prd_seq"]) for r in registros}
     assert len(pares) == 101
     assert (cns_ficticio(100), "002", "01") in pares and (outro, "001", "01") in pares
-    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000002"
+    # Duas folhas do primeiro profissional e uma do segundo, como conta o BPA-Mag 05.00.
+    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000003"
 
 
 def test_c_e_i_no_mesmo_arquivo_com_02_antes():
@@ -237,6 +238,12 @@ def test_c_e_i_no_mesmo_arquivo_com_02_antes():
     cab = interpreta_linha(layout["01"], linhas[0])
     assert cab["cbc_lin"] == "000003" and cab["cbc_flh"] == "000002"
     assert int(cab["cbc_smt_vrf"]) == controle_bpa([("0301080259", 1), ("0301080232", 1)])
+
+
+def test_folhas_do_bpa_i_contam_por_profissional():
+    d = dados_base(acoes=[acao_base(1), acao_base(2, cns_profissional=cns_ficticio(200))])
+    linhas, _, rel, layout = monta(d)
+    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000002" and not rel.tem_erros
 
 
 def test_cpf_quando_nao_ha_cns():

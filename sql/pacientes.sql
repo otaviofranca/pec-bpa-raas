@@ -1,5 +1,5 @@
 -- titulo: Dados cadastrais dos pacientes que tiveram ação na competência
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_cidadao_pec, tb_cidadao, tb_raca_cor, tb_etnia, tb_tipo_logradouro, tb_localidade
 -- parametros: ids_fat_cidadao (lista de bigint, vinda das consultas acoes_*)
 -- base: armadilhas.md, item 13, e sql/indicadores_cofinanciamento/12_indicador_c5_hipertensao_por_pessoa.sql

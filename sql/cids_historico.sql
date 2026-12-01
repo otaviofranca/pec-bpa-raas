@@ -1,5 +1,5 @@
 -- titulo: CID-10 registrados na unidade antes da competência, para quem teve ação no mês
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_atd_ind_problemas, tb_fat_cidadao_pec, tb_dim_cid, tb_dim_unidade_saude
 -- parametros: cnes (texto), inicio (inteiro AAAAMMDD), ids_fat_cidadao e ids_cidadao (listas de bigint)
 -- observacao: só é usada quando o paciente não tem CID no mês, por exemplo quem foi apenas a grupos.

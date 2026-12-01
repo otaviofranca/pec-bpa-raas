@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produção CAPS · Fundação Municipal de Saúde de Teresina</title>
+<style>
+  :root {
+    --marca: #20307E; --primaria: #34479A; --primaria-suave: #E9EDF8; --fundo: #F4F6FB; --superficie: #FFFFFF; --borda: #E3E7F0;
+    --grade: #EEF1F6; --texto: #1F2633; --texto-2: #4D5567; --texto-3: #7A8396; --form: #1F4478; --form-linha: #8FA3C4;
+    --ok: #237A50; --ok-suave: #E6F4EC; --aviso: #93600F; --aviso-suave: #FCF2DF; --erro: #B03A43; --erro-suave: #FBEAEC;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 13.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+  button, input, textarea { font: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
+  .app { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: 1fr 28px; height: 100%; }
+  nav { background: var(--superficie); border-right: 1px solid var(--borda); padding: 18px 10px; display: flex; flex-direction: column; gap: 4px; grid-row: 1 / 3; }
+  .marca-app { display: flex; gap: 10px; align-items: center; padding: 0 4px 16px; border-bottom: 1px solid var(--borda); margin-bottom: 10px; }
+  .marca-app img { width: 40px; height: 40px; border-radius: 10px; }
+  .marca-app b { display: block; font-size: 13px; } .marca-app span { font-size: 11px; color: var(--texto-3); }
+  .menu { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: none; border-radius: 8px; color: var(--texto-2); cursor: pointer; text-align: left; }
+  .menu:hover { background: var(--fundo); } .menu.ativo { background: var(--primaria-suave); color: var(--marca); font-weight: 600; }
+  .menu .cont { margin-left: auto; font-size: 11px; font-weight: 600; background: var(--erro-suave); color: var(--erro); padding: 1px 7px; border-radius: 999px; }
+  nav .pe { margin-top: auto; font-size: 11.5px; color: var(--texto-3); padding: 12px 4px 0; border-top: 1px solid var(--borda); line-height: 1.6; }
+  nav .pe button { border: 0; background: none; padding: 0; color: var(--primaria); cursor: pointer; font-size: 11.5px; }
+  .conteudo { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; overflow: auto; min-width: 0; }
+  .topo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 19px; font-weight: 600; margin: 0 auto 0 0; }
+  .seletor { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 3px; }
+  .seletor button { border: 0; background: transparent; width: 28px; height: 28px; border-radius: 6px; color: var(--primaria); font-size: 16px; cursor: pointer; }
+  .seletor b { min-width: 124px; text-align: center; font-weight: 600; }
+  .botao { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .botao.p { background: var(--primaria); color: #fff; } .botao.p:hover { background: var(--marca); }
+  .botao.s { background: #fff; color: var(--primaria); border: 1px solid #c5cfeb; }
+  .botao:disabled { background: #E8EBF2; color: #9AA2B4; border-color: transparent; cursor: not-allowed; }
+  .pagina { display: none; flex-direction: column; gap: 12px; } .pagina.visivel { display: flex; }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  h2 { font-size: 14px; font-weight: 600; margin: 0; }
+  .sub { font-size: 12px; color: var(--texto-3); margin: 2px 0 12px; }
+  .passos { display: flex; gap: 8px; }
+  .passo { flex: 1; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--texto-3); border: 1px solid transparent; }
+  .passo .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: #E6E9F1; font-weight: 600; flex: none; }
+  .passo.feito .n { background: var(--ok); color: #fff; }
+  .passo.atual { background: #fff; border-color: var(--borda); color: var(--texto); } .passo.atual .n { background: var(--primaria); color: #fff; }
+  .instrumentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .st { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .st.ok { background: var(--ok-suave); color: var(--ok); } .st.erro { background: var(--erro-suave); color: var(--erro); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 12.5px; }
+  dt { color: var(--texto-3); } dd { margin: 0; font-weight: 500; text-align: right; }
+  .acao { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .acao .sub { margin: 2px 0 0; }
+  .aviso-topo { background: var(--aviso-suave); border-color: #EBD7AC; }
+  table.lista-arq { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .lista-arq th { text-align: left; font-weight: 600; color: var(--texto-3); font-size: 11.5px; padding: 6px 8px; border-bottom: 1px solid var(--borda); }
+  .lista-arq td { padding: 8px; border-bottom: 1px solid var(--grade); }
+  code { font-family: Consolas, monospace; }
+  #arquivos { display: none; } body.gerado #arquivos { display: block; } body.gerado #sem-arquivos { display: none; }
+  .status { grid-column: 2; background: var(--superficie); border-top: 1px solid var(--borda); display: flex; gap: 18px; align-items: center; padding: 0 20px; font-size: 11.5px; color: var(--texto-3); white-space: nowrap; overflow: hidden; }
+  .status .luz { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: 5px; }
+  .status .fim { margin-left: auto; }
+
+  .glosas { display: grid; grid-template-columns: 215px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .busca { width: 100%; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #fff; font-size: 12.5px; }
+  .achado, .pend { display: block; width: 100%; text-align: left; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; background: #fff; font-size: 12.5px; }
+  .achado { border: 1px dashed #C5CFEB; } .pend { border: 1px solid var(--borda); }
+  .pend.sel { border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-suave); }
+  .achado small, .pend small { display: block; color: var(--texto-3); }
+  .rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--texto-3); margin: 10px 0 6px; }
+  .vazio { text-align: center; color: var(--texto-3); font-size: 12.5px; }
+  .sem-ficha { background: #fff; border: 1px dashed #C5CFEB; border-radius: 12px; padding: 60px 20px; text-align: center; color: var(--texto-3); }
+  .informado { background: #fff; border: 1px solid #EBD7AC; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+  .informado label { display: block; font-size: 11.5px; font-weight: 600; color: var(--aviso); }
+  .informado textarea { width: 100%; border: 0; resize: vertical; min-height: 34px; font-size: 12.5px; background: transparent; }
+
+  /* Formulário oficial */
+  .folha { background: #fff; border: 2px solid var(--form); border-radius: 14px; overflow: clip; color: var(--form); }
+  .f-topo { display: flex; align-items: stretch; border-bottom: 2px solid var(--form); }
+  .f-topo .org { padding: 8px 14px; border-right: 1px solid var(--form); font-size: 11px; line-height: 1.25; display: flex; flex-direction: column; justify-content: center; }
+  .f-topo .org b { font-size: 20px; letter-spacing: .02em; }
+  .f-topo .titulo { padding: 8px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1; }
+  .f-topo .titulo b { font-size: 28px; } .f-topo .titulo span { font-size: 13.5px; line-height: 1.25; }
+  .barra { background: var(--form); color: #fff; font-weight: 700; text-align: center; padding: 3px; font-size: 12.5px; }
+  .barra.esq { text-align: left; padding-left: 10px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 6px; padding: 3px 8px; }
+  .linha:last-child { padding-bottom: 8px; }
+  fieldset.f { border: 1px solid var(--form-linha); border-radius: 3px; margin: 0; padding: 0 6px 3px; min-width: 0; flex: 1 1 90px; }
+  fieldset.f legend { font-size: 9.5px; text-transform: uppercase; padding: 0 3px; line-height: 1.2; }
+  .f input[type=text] { width: 100%; border: 0; background: transparent; color: #111; font: 12.5px/20px "Cascadia Mono", Consolas, monospace; padding: 0; min-width: 0; }
+  input.pente { --cel: 13px; letter-spacing: calc(var(--cel) - 1ch); padding-left: calc((var(--cel) - 1ch) / 2) !important; max-width: calc(var(--n) * var(--cel) + 4px);
+    background: repeating-linear-gradient(90deg, transparent 0 calc(var(--cel) - 1px), var(--form-linha) calc(var(--cel) - 1px) var(--cel)) left bottom / calc(var(--n) * var(--cel)) 8px no-repeat !important;
+    border-bottom: 1px solid var(--form-linha) !important; }
+  .fixo { color: #555; font: 12.5px/20px "Cascadia Mono", Consolas, monospace; min-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marcas { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; min-height: 22px; }
+  .marca { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--form); font-size: 11.5px; }
+  .marca::before { content: ""; width: 15px; height: 15px; border: 1.5px solid var(--form); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #111; }
+  .marca[aria-pressed="true"]::before { content: "X"; }
+  .marca:disabled { cursor: default; opacity: .75; }
+  .nota { padding: 0 10px 6px; font-size: 11px; color: var(--aviso); }
+  .alterado { background: var(--aviso-suave) !important; border-color: var(--aviso) !important; }
+  .acao-raas { border-bottom: 1px dashed var(--form-linha); }
+  .acao-raas .nome-proc { width: 100%; font-size: 10.5px; color: var(--texto-3); padding-left: 2px; }
+  .fora { border-top: 2px dashed var(--form-linha); background: #FAFBFE; }
+  .fora h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px 2px; color: var(--texto-3); }
+  table.bpac { width: calc(100% - 16px); margin: 6px 8px; border-collapse: collapse; }
+  .bpac th { font-size: 9.5px; text-transform: uppercase; padding: 2px; }
+  .bpac td { padding: 1px 4px; text-align: center; }
+  .bpac td.f { border: 0; } .bpac input { border: 0; background: transparent; color: #111; font: 12.5px/18px "Cascadia Mono", Consolas, monospace; }
+  .bpac input:not(.pente) { width: 100%; }
+  .bpac .seq { border: 1px solid var(--form-linha); font: 12px Consolas, monospace; width: 38px; }
+  .bpac tr.glosada .seq { background: var(--erro); color: #fff; border-color: var(--erro); }
+  .rodape-ficha { position: sticky; bottom: -16px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--borda); background: #FAFBFD; color: var(--texto-2); }
+  .rodape-ficha p { margin: 0; font-size: 12px; }
+  @media (max-width: 1000px) { .instrumentos, .glosas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="marca-app"><img src="logo_fms.png" alt="FMS"><div><b>CAPS AD II</b><span>CNES 3788032</span></div></div>
+    <button class="menu ativo" data-pag="producao">⇪ Produção</button>
+    <button class="menu" data-pag="correcoes">✎ Glosas<span class="cont" id="contador" hidden></span></button>
+    <div class="pe">Dados extraídos do PEC em<br><b>27/11/2026 às 14:30</b><br><button>Atualizar base do CNES</button></div>
+  </nav>
+
+  <div class="conteudo">
+    <div class="topo">
+      <h1 id="titulo">Produção do mês</h1>
+      <div class="seletor"><button aria-label="Mês anterior">‹</button><b>Outubro de 2026</b><button aria-label="Próximo mês">›</button></div>
+      <button class="botao s">Buscar dados do PEC</button>
+    </div>
+
+    <section class="pagina visivel" id="producao">
+      <div class="cartao aviso-topo" id="regerada" hidden></div>
+      <div class="passos">
+        <div class="passo feito"><span class="n">✓</span>Buscar dados do PEC</div>
+        <div class="passo atual" id="passo-gerar"><span class="n">2</span>Gerar arquivos</div>
+      </div>
+      <div class="instrumentos">
+        <div class="cartao"><div class="cab"><h2>RAAS</h2><span class="st ok">✓ Pronto</span></div>
+          <div class="sub">Atenção psicossocial</div><dl><dt>Usuários</dt><dd>10</dd><dt>Ações</dt><dd>39</dd><dt>Arquivo</dt><dd><code>AA378803.OUT</code></dd></dl></div>
+        <div class="cartao"><div class="cab"><h2>BPA-I</h2><span class="st ok">✓ Pronto</span></div>
+          <div class="sub">Individualizado</div><dl><dt>Atendimentos</dt><dd>12</dd><dt>Folhas</dt><dd>4</dd><dt>Arquivo</dt><dd><code>PA378803.OUT</code></dd></dl></div>
+        <div class="cartao"><div class="cab"><h2>BPA-C</h2><span class="st ok">✓ Pronto</span></div>
+          <div class="sub">Consolidado</div><dl><dt>Linhas</dt><dd>14</dd><dt>Procedimentos</dt><dd>22</dd><dt>Arquivo</dt><dd>o mesmo do BPA-I</dd></dl></div>
+      </div>
+      <div class="cartao acao">
+        <div><h2>Gerar a produção de outubro</h2><div class="sub">Os arquivos ficam na pasta do mês, prontos para importar.</div></div>
+        <button class="botao p" id="gerar">Gerar arquivos</button>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Arquivos do mês</h2><button class="botao s">Abrir pasta</button></div>
+        <div class="sub" id="sem-arquivos" style="margin-top:8px">Nenhum arquivo gerado ainda para outubro.</div>
+        <div id="arquivos"><table class="lista-arq"><thead><tr><th>Instrumento</th><th>Arquivo</th><th>O que fazer</th></tr></thead><tbody>
+          <tr><td>RAAS</td><td><code>AA378803.OUT</code></td><td>Importar no RAAS3</td></tr>
+          <tr><td>RAAS</td><td><code>AA378803_PROTOCOLO.OUT</code></td><td>Acompanha o arquivo</td></tr>
+          <tr><td>BPA-I e BPA-C</td><td><code>PA378803.OUT</code></td><td>Importar no BPA-Mag</td></tr>
+          <tr><td>BPA</td><td><code>RELEXP.PRN</code></td><td>Acompanha o arquivo</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="pagina" id="correcoes">
+      <div class="cartao acao">
+        <div><h2 id="resumo-glosas">Nenhuma glosa em outubro</h2>
+          <div class="sub">Um erro reprova o arquivo inteiro: depois de corrigir, toda a produção é gerada e enviada de novo.</div></div>
+        <button class="botao p" id="regerar" disabled>Gerar a produção completa de novo</button>
+      </div>
+      <div class="glosas">
+        <div>
+          <input class="busca" id="busca" placeholder="Nome, CPF ou procedimento" autocomplete="off">
+          <div id="achados"></div>
+          <div class="rotulo">Informadas pelo faturamento</div>
+          <div id="lista"><div class="cartao vazio">Quando o faturamento informar um erro, procure o registro acima.</div></div>
+        </div>
+        <div>
+          <div class="sem-ficha" id="sem-ficha">O formulário do registro aparece aqui, preenchido, para corrigir.</div>
+          <div id="area-ficha" hidden>
+            <div class="informado"><label for="erro">Erro informado pelo faturamento</label><textarea id="erro" placeholder="Anote aqui o que o faturamento informou"></textarea></div>
+            <div class="folha"><div id="ficha"></div>
+              <div class="rodape-ficha"><p>Altere o campo com erro. A correção vale para o arquivo; o PEC não muda.</p><button class="botao p" id="salvar" disabled>Salvar correção</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="status">
+    <span><i class="luz"></i>PEC conectado, somente leitura</span><span>SIGTAP 10/2026</span><span>BDSIA 202610B</span><span>CNES 09/2026</span>
+    <span class="fim">Protótipo com dados fictícios</span>
+  </footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const todos = (seletor, raiz = document) => [...raiz.querySelectorAll(seletor)];
+  const DADOS = [{"tipo": "RAAS", "titulo": "TESTE JOSE SANTOS", "detalhe": "4 ações", "busca": "TESTE JOSE SANTOS ••••••08176", "fixos": {"estabelecimento": "CAPS AD II DR CLIDENOR", "municipio": "TERESINA", "uf": "PI", "mes": "10", "ano": "2026", "profissional": "TESTE ENFERMEIRO", "cids": {"F142": "Transtornos mentais e comport. dev. uso cocaína - síndrome de dependência"}, "procedimentos": {"0301080208": "ATENDIMENTO INDIVIDUAL DE PACIENTE EM CENTRO DE ATENÇÃO PSICOSSOCIAL", "0301080224": "ATENDIMENTO FAMILIAR EM CENTRO DE ATENÇÃO PSICOSSOCIAL", "0301080216": "ATENDIMENTO EM GRUPO DE PACIENTE EM CENTRO DE ATENÇÃO PSICOSSOCIAL"}}, "dados": {"v": {"ras_codlinha_ad_corpo": "15", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_dtfimval": "", "ras_nomepcnte": "TESTE JOSE SANTOS", "ras_npront": "", "ras_nomemae": "TESTE FRANCISCA SANTOS", "ras_logpcnte": "RUA TESTE SANTOS", "ras_numpcnte": "107", "ras_cplpcnte": "CASA TESTE", "ras_ceppcnte": "64000000", "ras_munpcnte": "221100", "ras_datanascim": "06/07/2001", "ras_sexopcnte": "M", "ras_raca": "02", "ras_nomeresp": "TESTE JOSE SANTOS", "ras_nascpcnte": "010", "ras_etnia": "", "ras_telefone": "8632021001", "ras_celular": "86988010001", "ras_motsaida": "21", "ras_dtobitoalta": "", "pap_cidp": "F142", "pap_cids1": "", "pap_cids2": "", "pap_cids3": "", "ras_cidca": "", "ras_carate": "01", "ras_origempcn": "01", "ras_cobertura_esf": "N", "ras_cnes_esd": "", "ras_total_acoes": "4", "ras_dest_paciente": "00", "ras_org": "EXT", "ras_situacao_rua": "N", "ras_usu_droga": "S", "ras_usu_tipo_droga": "C", "ras_autorizacao": "", "ras_bairro": "TESTE DIRCEU", "ras_cod_logradouro": "081", "ras_email": "teste.jose.santos@exemplo.com", "ras_cpfpct": "••••••08176", "ras_pct_sem_cpf_rgc": "N", "ras_filler": ""}, "acoes": [{"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080208", "ras_cbo": "223505", "ras_cns": "7000•••••••2008", "ras_dtexec": "05/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08176", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080224", "ras_cbo": "223505", "ras_cns": "7000•••••••2008", "ras_dtexec": "20/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08176", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080216", "ras_cbo": "251510", "ras_cns": "7000•••••••1001", "ras_dtexec": "05/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08176", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080216", "ras_cbo": "251510", "ras_cns": "7000•••••••1001", "ras_dtexec": "20/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08176", "ras_filler": ""}]}}, {"tipo": "RAAS", "titulo": "TESTE ANA OLIVEIRA", "detalhe": "5 ações", "busca": "TESTE ANA OLIVEIRA ••••••08257", "fixos": {"estabelecimento": "CAPS AD II DR CLIDENOR", "municipio": "TERESINA", "uf": "PI", "mes": "10", "ano": "2026", "profissional": "TESTE ENFERMEIRO", "cids": {"F192": "Transt. mentais/comport. dev. uso múlt. drogas/out. psicoativas - síndrome de dependência"}, "procedimentos": {"0301080208": "ATENDIMENTO INDIVIDUAL DE PACIENTE EM CENTRO DE ATENÇÃO PSICOSSOCIAL", "0301080240": "ATENDIMENTO DOMICILIAR PARA PACIENTES DE CENTRO DE ATENÇÃO PSICOSSOCIAL E/OU FAMILIARES", "0301080216": "ATENDIMENTO EM GRUPO DE PACIENTE EM CENTRO DE ATENÇÃO PSICOSSOCIAL", "0301080283": "PRÁTICAS EXPRESSIVAS E COMUNICATIVAS"}}, "dados": {"v": {"ras_codlinha_ad_corpo": "15", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_dtfimval": "", "ras_nomepcnte": "TESTE ANA OLIVEIRA", "ras_npront": "", "ras_nomemae": "TESTE RAIMUNDA OLIVEIRA", "ras_logpcnte": "RUA TESTE OLIVEIRA", "ras_numpcnte": "114", "ras_cplpcnte": "CASA TESTE", "ras_ceppcnte": "64000000", "ras_munpcnte": "221100", "ras_datanascim": "11/10/2001", "ras_sexopcnte": "F", "ras_raca": "03", "ras_nomeresp": "TESTE ANA OLIVEIRA", "ras_nascpcnte": "010", "ras_etnia": "", "ras_telefone": "8632021002", "ras_celular": "86988010002", "ras_motsaida": "21", "ras_dtobitoalta": "", "pap_cidp": "F192", "pap_cids1": "", "pap_cids2": "", "pap_cids3": "", "ras_cidca": "", "ras_carate": "01", "ras_origempcn": "01", "ras_cobertura_esf": "N", "ras_cnes_esd": "", "ras_total_acoes": "5", "ras_dest_paciente": "00", "ras_org": "EXT", "ras_situacao_rua": "S", "ras_usu_droga": "S", "ras_usu_tipo_droga": "AO", "ras_autorizacao": "", "ras_bairro": "TESTE MOCAMBINHO", "ras_cod_logradouro": "081", "ras_email": "teste.ana.oliveira@exemplo.com", "ras_cpfpct": "••••••08257", "ras_pct_sem_cpf_rgc": "N", "ras_filler": ""}, "acoes": [{"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080208", "ras_cbo": "251605", "ras_cns": "7000•••••••3004", "ras_dtexec": "07/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08257", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080240", "ras_cbo": "251605", "ras_cns": "7000•••••••3004", "ras_dtexec": "22/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08257", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080216", "ras_cbo": "251510", "ras_cns": "7000•••••••1001", "ras_dtexec": "05/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08257", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080216", "ras_cbo": "251510", "ras_cns": "7000•••••••1001", "ras_dtexec": "20/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08257", "ras_filler": ""}, {"ras_codlinha_ad_acoes": "16", "ras_coduf": "22", "ras_cmp": "10/2026", "ras_codcnes": "3788032", "ras_cnspct": "", "ras_dtiinval": "05/10/2026", "ras_acao": "0301080283", "ras_cbo": "251605", "ras_cns": "7000•••••••3004", "ras_dtexec": "27/10", "ras_srv": "115", "ras_class": "002", "ras_qtd": "1", "ras_org": "EXT", "ras_local_realizacao": "C", "ras_cpfpct": "••••••08257", "ras_filler": ""}]}}, {"tipo": "BPA-I", "titulo": "TESTE PAULO ARAUJO", "detalhe": "atendimento de 04/10", "busca": "TESTE PAULO ARAUJO ••••••06122 0301080232", "fixos": {"estabelecimento": "CAPS AD II DR CLIDENOR", "municipio": "TERESINA", "uf": "PI", "mes": "10", "ano": "2026", "profissional": "TESTE ENFERMEIRO", "procedimentos": {"0301080232": "ACOLHIMENTO INICIAL POR CENTRO DE ATENÇÃO PSICOSSOCIAL"}}, "dados": {"v": {"prd_ident": "03", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cnsmed": "7000•••••••2008", "prd_cbo": "223505", "prd_dtaten": "04/10/2026", "prd_flh": "001", "prd_seq": "02", "prd_pa": "0301080232", "prd_cnspac": "", "prd_sexo": "M", "prd_ibge": "221100", "prd_cid": "F142", "prd_idade": "30", "prd_qt": "1", "prd_caten": "01", "prd_naut": "", "prd_org": "EXT", "prd_nmpac": "TESTE PAULO ARAUJO", "prd_dtnasc": "14/03/1996", "prd_raca": "02", "prd_etnia": "", "prd_nac": "010", "prd_srv": "115", "prd_clf": "002", "prd_equipe_seq": "", "prd_equipe_area": "", "prd_cnpj": "", "prd_cep_pcnte": "64000000", "prd_lograd_pcnte": "081", "prd_end_pcnte": "RUA TESTE ARAUJO", "prd_compl_pcnte": "CASA TESTE", "prd_num_pcnte": "107", "prd_bairro_pcnte": "TESTE DIRCEU", "prd_ddtel_pcnte": "86988010001", "prd_email_pcnte": "teste.paulo.araujo@exemplo.com", "prd_ine": "", "prd_cpf_pcnte": "••••••06122", "prd_situacao_rua": "", "prd_sem_cpf": "N"}}}, {"tipo": "BPA-C", "titulo": "Folha 001", "detalhe": "linha 08 · 0301080259", "glosada": 7, "busca": "BPA-C FOLHA 001 0301080267 0301080313 0301080321 0301080313 0301080321 0301080330 0301080399 0301080259 0301080305 0301080313 0301080321 0301080259 0301080313 0301080321", "fixos": {"estabelecimento": "CAPS AD II DR CLIDENOR", "municipio": "TERESINA", "uf": "PI", "mes": "10", "ano": "2026", "profissional": "TESTE ENFERMEIRO"}, "dados": {"linhas": [{"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "223505", "prd_flh": "001", "prd_seq": "01", "prd_pa": "0301080267", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "223505", "prd_flh": "001", "prd_seq": "02", "prd_pa": "0301080313", "prd_idade": "0", "prd_qt": "2", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "223505", "prd_flh": "001", "prd_seq": "03", "prd_pa": "0301080321", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "225133", "prd_flh": "001", "prd_seq": "04", "prd_pa": "0301080313", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "225133", "prd_flh": "001", "prd_seq": "05", "prd_pa": "0301080321", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "225133", "prd_flh": "001", "prd_seq": "06", "prd_pa": "0301080330", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "225133", "prd_flh": "001", "prd_seq": "07", "prd_pa": "0301080399", "prd_idade": "0", "prd_qt": "5", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251510", "prd_flh": "001", "prd_seq": "08", "prd_pa": "0301080259", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251510", "prd_flh": "001", "prd_seq": "09", "prd_pa": "0301080305", "prd_idade": "0", "prd_qt": "3", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251510", "prd_flh": "001", "prd_seq": "10", "prd_pa": "0301080313", "prd_idade": "0", "prd_qt": "2", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251510", "prd_flh": "001", "prd_seq": "11", "prd_pa": "0301080321", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251605", "prd_flh": "001", "prd_seq": "12", "prd_pa": "0301080259", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251605", "prd_flh": "001", "prd_seq": "13", "prd_pa": "0301080313", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}, {"prd_ident": "02", "prd_cnes": "3788032", "prd_cmp": "10/2026", "prd_cbo": "251605", "prd_flh": "001", "prd_seq": "14", "prd_pa": "0301080321", "prd_idade": "0", "prd_qt": "1", "prd_org": "EXT"}]}}];
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const le = (o, caminho) => caminho.reduce((x, k) => x[k], o);
+  const grava = (o, caminho, v) => { le(o, caminho.slice(0, -1))[caminho.at(-1)] = v; };
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const glosas = [];
+  let atual = null, rascunho = null;
+
+  // ---------- peças do formulário ----------
+  const attr = caminho => `data-c='${JSON.stringify(caminho)}'`;
+  const caixa = (rotulo, dentro, flex = "1 1 90px", extra = "") => `<fieldset class="f" style="flex:${flex}" ${extra}><legend>${rotulo}</legend>${dentro}</fieldset>`;
+  const texto = (rotulo, caminho, flex) => caixa(rotulo, `<input type="text" ${attr(caminho)} aria-label="${rotulo}" value="${esc(le(rascunho, caminho))}">`, flex);
+  const pente = (rotulo, caminho, n, flex) => caixa(rotulo, `<input type="text" class="pente" style="--n:${n}" maxlength="${n}" ${attr(caminho)} aria-label="${rotulo}" value="${esc(le(rascunho, caminho))}">`, flex || `0 0 ${n * 13 + 22}px`);
+  const fixo = (rotulo, valor, flex) => caixa(rotulo, `<div class="fixo" title="${esc(valor)}">${esc(valor)}</div>`, flex);
+  function marcas(rotulo, caminho, opcoes, flex, vazio = "", multipla = false) {
+    const v = le(rascunho, caminho);
+    return caixa(rotulo, `<div class="marcas">` + opcoes.map(([valor, nome]) =>
+      `<button type="button" class="marca" ${attr(caminho)} data-v="${valor}" data-vazio="${vazio}" ${multipla ? "data-multi" : ""} aria-pressed="${multipla ? v.includes(valor) : v === valor}">${nome}</button>`).join("") + `</div>`, flex);
+  }
+  const linha = (...cx) => `<div class="linha">${cx.join("")}</div>`;
+  const barra = (t, cls = "") => `<div class="barra ${cls}">${t}</div>`;
+  const topo = (sigla, titulo, sub) => `<div class="f-topo"><div class="org">Ministério da Saúde<b>SUS</b>Sistema Único de Saúde</div><div class="titulo"><b>${sigla}</b><span>${titulo}<br><strong>${sub}</strong></span></div></div>`;
+  const fora = (...linhas) => `<div class="fora"><h3>Campos do arquivo que não estão no formulário impresso</h3>${linhas.join("")}</div>`;
+
+  // ---------- RAAS ----------
+  function formRaas(r) {
+    const v = c => ["v", c], f = r.fixos;
+    const acoes = rascunho.acoes.map((a, i) => {
+      const c = k => ["acoes", i, k];
+      return `<div class="acao-raas">` + linha(pente("Código da ação realizada", c("ras_acao"), 10), texto("Qtde.", c("ras_qtd"), "0 0 55px"), texto("Data (DD/MM)", c("ras_dtexec"), "0 0 80px"),
+        pente("Serviço", c("ras_srv"), 3), pente("Classificação", c("ras_class"), 3, "0 0 90px"), texto("Origem*", c("ras_org"), "0 0 60px"),
+        `<div class="nome-proc">${esc(f.procedimentos[a.ras_acao] || "")}</div>`) +
+        linha(pente("CBO do executante", c("ras_cbo"), 6, "0 0 118px"), pente("Cartão Nacional de Saúde do profissional executante", c("ras_cns"), 15, "0 0 230px"),
+          marcas("Local da ação", c("ras_local_realizacao"), [["C", "No CAPS"], ["T", "No Território"]], "1 1 170px")) + `</div>`;
+    }).join("");
+    return topo("RAAS", "Registro das Ações Ambulatoriais de Saúde", "Formulário da Atenção Psicossocial no CAPS") +
+      barra("IDENTIFICAÇÃO DO ESTABELECIMENTO DE SAÚDE") + linha(fixo("Nome do estabelecimento de saúde", f.estabelecimento, "1 1 260px"), pente("CNES", v("ras_codcnes"), 7)) +
+      barra("IDENTIFICAÇÃO DO USUÁRIO DO SUS") +
+      linha(texto("Nº do prontuário", v("ras_npront"), "0 0 110px"), texto("Nome do paciente", v("ras_nomepcnte"), "1 1 260px")) +
+      linha(pente("Cartão Nacional de Saúde (CNS)", v("ras_cnspct"), 15), marcas("Sexo", v("ras_sexopcnte"), [["M", "M"], ["F", "F"]], "0 0 90px"),
+        texto("Data de nascimento", v("ras_datanascim"), "0 0 110px"), texto("Nacionalidade", v("ras_nascpcnte"), "1 1 80px")) +
+      linha(texto("Raça/cor", v("ras_raca"), "0 0 70px"), texto("Etnia indígena", v("ras_etnia"), "0 0 100px"), texto("Nome da mãe", v("ras_nomemae"), "1 1 240px")) +
+      linha(texto("Nome do responsável", v("ras_nomeresp"), "1 1 220px"), fixo("Município de residência", f.municipio, "1 1 160px"), fixo("UF", f.uf, "0 0 50px")) +
+      linha(texto("Cód. IBGE município", v("ras_munpcnte"), "0 0 110px"), pente("CEP de residência", v("ras_ceppcnte"), 8), texto("Endereço (rua)", v("ras_logpcnte"), "1 1 200px"), texto("Número", v("ras_numpcnte"), "0 0 65px")) +
+      linha(texto("Complemento", v("ras_cplpcnte"), "1 1 160px"), pente("Telefone celular (DDD e nº)", v("ras_celular"), 11), pente("Telefone de contato (DDD e nº)", v("ras_telefone"), 11)) +
+      barra("DADOS DO ATENDIMENTO") +
+      linha(texto("Data de admissão", v("ras_dtiinval"), "0 0 120px"), texto("Mês atendimento", v("ras_cmp"), "0 0 100px"), pente("Número da autorização", v("ras_autorizacao"), 13, "1 1 200px")) +
+      linha(marcas("Usuário de álcool e/ou outras drogas?", v("ras_usu_droga"), [["N", "Não"], ["S", "Sim"]], "1 1 190px"),
+        marcas("Em caso positivo, marque", v("ras_usu_tipo_droga"), [["A", "Álcool"], ["C", "Crack"], ["O", "Outras drogas"]], "2 1 260px", "", true)) +
+      linha(marcas("Origem do paciente", v("ras_origempcn"), [["01", "Demanda Espontânea"], ["02", "Atenção Básica"], ["03", "Serviço de Urgência"], ["04", "Outro CAPS"], ["05", "Hospital Dia"], ["06", "Hospital Psiquiátrico"]], "1 1 100%").replaceAll('class="marca"', 'class="marca" disabled')) +
+      `<div class="nota" style="color:var(--texto-3)">Regra do sistema: a origem é sempre Demanda Espontânea.</div>` +
+      linha(texto("CID10 principal", v("pap_cidp"), "0 0 100px"), fixo("Descrição do diagnóstico principal", f.cids[rascunho.v.pap_cidp] || "", "1 1 260px")) +
+      linha(texto("CID10 causas ass.", v("ras_cidca"), "0 0 100px"), fixo("Descrição do diagnóstico – causas associadas", f.cids[rascunho.v.ras_cidca] || "", "1 1 260px")) +
+      linha(marcas("Existe cobertura de Estratégia Saúde da Família?", v("ras_cobertura_esf"), [["S", "Sim"], ["N", "Não"]], "1 1 240px"), pente("CNES", v("ras_cnes_esd"), 7)) +
+      linha(marcas("Encaminhamento", v("ras_dest_paciente"), [["01", "Continuidade em outro CAPS"], ["02", "Continuidade na Atenção Básica"], ["03", "Alta"], ["04", "Óbito"]], "1 1 360px", "00"),
+        texto("Data de conclusão", v("ras_dtobitoalta"), "0 0 120px")) +
+      barra("AÇÕES REALIZADAS") + acoes +
+      fora(linha(pente("CPF", v("ras_cpfpct"), 11), texto("Sem CPF/registro civil", v("ras_pct_sem_cpf_rgc"), "0 0 130px"), texto("Situação de rua", v("ras_situacao_rua"), "0 0 100px"), texto("E-mail", v("ras_email"), "1 1 220px")),
+        linha(texto("Bairro", v("ras_bairro"), "1 1 160px"), texto("Tipo de logradouro", v("ras_cod_logradouro"), "0 0 120px"), texto("CID secundário 1", v("pap_cids1"), "0 0 105px"), texto("CID secundário 2", v("pap_cids2"), "0 0 105px"), texto("CID secundário 3", v("pap_cids3"), "0 0 105px")),
+        linha(texto("Caráter", v("ras_carate"), "0 0 70px"), texto("Motivo de saída", v("ras_motsaida"), "0 0 100px"), texto("Fim da validade", v("ras_dtfimval"), "0 0 110px"), texto("Total de ações", v("ras_total_acoes"), "0 0 100px"), texto("UF (código)", v("ras_coduf"), "0 0 80px"), texto("Origem do registro", v("ras_org"), "0 0 115px")));
+  }
+
+  // ---------- BPA-I ----------
+  function formBpai(r) {
+    const v = c => ["v", c], f = r.fixos;
+    return topo("BPA-I", "Boletim de Produção Ambulatorial", "Dados Individualizados") +
+      barra("IDENTIFICAÇÃO DO ESTABELECIMENTO DE SAÚDE") + linha(fixo("Nome do estabelecimento de saúde", f.estabelecimento, "1 1 260px"), pente("CNES", v("prd_cnes"), 7)) +
+      barra("IDENTIFICAÇÃO DO PROFISSIONAL") +
+      linha(pente("Cartão Nacional de Saúde (CNS)", v("prd_cnsmed"), 15), fixo("Nome do profissional", f.profissional, "1 1 200px")) +
+      linha(pente("CBO", v("prd_cbo"), 6, "0 0 120px"), texto("Mês/ano", v("prd_cmp"), "0 0 90px"), texto("Equipe", v("prd_ine"), "1 1 140px"), pente("Folha", v("prd_flh"), 3, "0 0 70px")) +
+      barra(`SEQUÊNCIA ${Number(rascunho.v.prd_seq)}`, "esq") + barra("IDENTIFICAÇÃO DO PACIENTE") +
+      linha(pente("Cartão Nacional de Saúde (CNS)", v("prd_cnspac"), 15), texto("Nome do paciente", v("prd_nmpac"), "1 1 220px")) +
+      linha(marcas("Sexo", v("prd_sexo"), [["M", "Masc."], ["F", "Fem."]], "0 0 130px"), texto("Data de nascimento", v("prd_dtnasc"), "0 0 115px"), texto("Nacionalidade", v("prd_nac"), "0 0 90px"),
+        texto("Raça/cor", v("prd_raca"), "0 0 70px"), texto("Etnia", v("prd_etnia"), "0 0 80px"), pente("CEP", v("prd_cep_pcnte"), 8), texto("Cód. IBGE município", v("prd_ibge"), "1 1 110px")) +
+      linha(texto("Cód. logradouro", v("prd_lograd_pcnte"), "0 0 100px"), texto("Endereço", v("prd_end_pcnte"), "1 1 220px"), texto("Número", v("prd_num_pcnte"), "0 0 65px"), texto("Complemento", v("prd_compl_pcnte"), "1 1 140px")) +
+      linha(texto("Bairro", v("prd_bairro_pcnte"), "1 1 130px"), pente("Telefone de contato (DDD e nº)", v("prd_ddtel_pcnte"), 11), texto("E-mail", v("prd_email_pcnte"), "1 1 220px")) +
+      barra("PROCEDIMENTO REALIZADO") +
+      linha(texto("Data do atendimento", v("prd_dtaten"), "0 0 120px"), pente("Código do procedimento", v("prd_pa"), 10), texto("Qtde.", v("prd_qt"), "0 0 55px"), pente("CNPJ", v("prd_cnpj"), 14, "1 1 205px")) +
+      linha(pente("Serviço", v("prd_srv"), 3), pente("Class", v("prd_clf"), 3), texto("CID", v("prd_cid"), "0 0 70px"), texto("Caráter de atendimento", v("prd_caten"), "0 0 150px"), pente("Nº da autorização", v("prd_naut"), 13, "1 1 200px")) +
+      `<div class="nota" style="color:var(--texto-3)">${esc(f.procedimentos[rascunho.v.prd_pa] || "")}</div>` +
+      fora(linha(pente("CPF", v("prd_cpf_pcnte"), 11), texto("Sem CPF/registro civil", v("prd_sem_cpf"), "0 0 130px"), texto("Situação de rua", v("prd_situacao_rua"), "0 0 100px"), texto("Idade", v("prd_idade"), "0 0 60px")),
+        linha(texto("Sequência", v("prd_seq"), "0 0 80px"), texto("Área da equipe", v("prd_equipe_area"), "0 0 110px"), texto("Seq. da equipe", v("prd_equipe_seq"), "0 0 110px"), texto("Origem do registro", v("prd_org"), "0 0 115px")));
+  }
+
+  // ---------- BPA-C ----------
+  function formBpac(r) {
+    const f = r.fixos, c0 = ["linhas", 0];
+    const celula = (i, k, n) => `<td class="f"><input type="text" class="pente" style="--n:${n};width:${n * 13 + 6}px" maxlength="${n}" ${attr(["linhas", i, k])} aria-label="${k} linha ${i + 1}" value="${esc(rascunho.linhas[i][k])}"></td>`;
+    let corpo = "";
+    for (let i = 0; i < 20; i++) {
+      const existe = i < rascunho.linhas.length;
+      corpo += `<tr class="${i === r.glosada ? "glosada" : ""}"><td class="seq">${String(i + 1).padStart(2, "0")}</td>` +
+        (existe ? celula(i, "prd_pa", 10) + celula(i, "prd_cbo", 6) + celula(i, "prd_idade", 3) + celula(i, "prd_qt", 6) + `<td class="f"><input type="text" ${attr(["linhas", i, "prd_org"])} aria-label="origem linha ${i + 1}" value="${esc(rascunho.linhas[i].prd_org)}" style="width:34px"></td>` : "<td></td>".repeat(5)) + "</tr>";
+    }
+    const total = rascunho.linhas.reduce((s, l) => s + (Number(l.prd_qt) || 0), 0);
+    return topo("BPA-C", "Boletim de Produção Ambulatorial", "Dados Consolidados") + barra("DADOS OPERACIONAIS", "esq") +
+      linha(pente("CNES do estabelecimento", [...c0, "prd_cnes"], 7), fixo("Nome do estabelecimento de saúde", f.estabelecimento, "1 1 260px")) +
+      linha(fixo("UF", f.uf, "0 0 60px"), fixo("Mês", f.mes, "0 0 60px"), fixo("Ano", f.ano, "0 0 80px"), pente("Folha", [...c0, "prd_flh"], 3, "0 0 70px")) +
+      barra("ATENDIMENTO REALIZADO", "esq") +
+      `<table class="bpac"><thead><tr><th>Seqüência</th><th>Procedimento</th><th>CBO</th><th>Idade</th><th>Quantidade</th><th>Origem*</th></tr></thead><tbody>${corpo}</tbody>
+       <tfoot><tr><td colspan="4" style="text-align:right;font-weight:700">TOTAL</td><td style="font:700 13px Consolas">${total}</td><td></td></tr></tfoot></table>` +
+      `<div class="nota" style="color:var(--texto-3)">Linha em vermelho: o registro procurado. * Origem não está no formulário impresso.</div>`;
+  }
+
+  const FORMULARIOS = { "RAAS": formRaas, "BPA-I": formBpai, "BPA-C": formBpac };
+
+  // ---------- comportamento ----------
+  function ir(pagina) {
+    todos(".pagina").forEach(p => p.classList.toggle("visivel", p.id === pagina));
+    todos(".menu").forEach(m => m.classList.toggle("ativo", m.dataset.pag === pagina));
+    $("titulo").textContent = pagina === "producao" ? "Produção do mês" : "Correção de glosas";
+  }
+
+  function gera() {
+    document.body.classList.add("gerado");
+    $("passo-gerar").className = "passo feito";
+    $("passo-gerar").querySelector(".n").textContent = "✓";
+  }
+
+  const registro = g => DADOS[g.i];
+  const mudou = c => JSON.stringify(le(rascunho, c)) !== JSON.stringify(le(registro(atual).dados, c));
+
+  function confere() {
+    let alguma = false;
+    todos("#ficha [data-c]").forEach(e => {
+      const alterado = mudou(JSON.parse(e.dataset.c));
+      alguma ||= alterado;
+      (e.closest("fieldset, td")).classList.toggle("alterado", alterado);
+    });
+    $("salvar").disabled = !alguma;
+  }
+
+  function desenha() {
+    $("ficha").innerHTML = FORMULARIOS[registro(atual).tipo]({ ...registro(atual) });
+    todos("#ficha input").forEach(c => c.addEventListener("input", () => { grava(rascunho, JSON.parse(c.dataset.c), c.value); confere(); }));
+    todos("#ficha .marca").forEach(b => b.addEventListener("click", () => {
+      const caminho = JSON.parse(b.dataset.c), v = b.dataset.v, antes = le(rascunho, caminho);
+      const iguais = todos("#ficha .marca").filter(x => x.dataset.c === b.dataset.c);
+      // Várias marcas: o código sai na ordem das opções do formulário (A, C, O).
+      const novo = "multi" in b.dataset ? iguais.map(x => x.dataset.v).filter(x => (x === v) !== antes.includes(x)).join("") : (antes === v ? b.dataset.vazio : v);
+      grava(rascunho, caminho, novo);
+      todos("#ficha .marca").filter(x => x.dataset.c === b.dataset.c).forEach(x => x.setAttribute("aria-pressed", String("multi" in x.dataset ? novo.includes(x.dataset.v) : novo === x.dataset.v)));
+      confere();
+    }));
+    confere();
+  }
+
+  function lista() {
+    const abertas = glosas.filter(g => !g.feito).length, n = glosas.length;
+    $("contador").textContent = abertas;
+    $("contador").hidden = abertas === 0;
+    $("resumo-glosas").textContent = n === 0 ? "Nenhuma glosa em outubro" : abertas ? `${abertas} ${abertas === 1 ? "glosa" : "glosas"} por corrigir` : `${n} ${n === 1 ? "glosa corrigida" : "glosas corrigidas"}`;
+    $("regerar").disabled = n === 0 || abertas > 0;
+    if (!n) return;
+    $("lista").innerHTML = glosas.map((g, k) => `<button class="pend ${g === atual ? "sel" : ""}" data-k="${k}"><span class="cab"><b>${registro(g).titulo}</b><span class="st ${g.feito ? "ok" : "erro"}">${g.feito ? "✓" : registro(g).tipo}</span></span><small>${g.feito ? "Corrigido" : "Por corrigir"} · ${registro(g).detalhe}</small></button>`).join("");
+    todos("#lista .pend").forEach(p => p.addEventListener("click", () => abre(glosas[+p.dataset.k])));
+  }
+
+  function abre(g) {
+    atual = g;
+    rascunho = copia(registro(g).dados);
+    $("erro").value = g.erro;
+    $("sem-ficha").hidden = true;
+    $("area-ficha").hidden = false;
+    desenha();
+    lista();
+  }
+
+  function busca() {
+    const termo = $("busca").value.trim().toUpperCase();
+    $("achados").innerHTML = !termo ? "" : DADOS.map((r, i) => r.busca.toUpperCase().includes(termo) && !glosas.some(g => g.i === i)
+      ? `<button class="achado" data-i="${i}">${r.titulo}<small>${r.tipo} · ${r.detalhe}</small></button>` : "").join("");
+    todos(".achado").forEach(b => b.addEventListener("click", () => registra(+b.dataset.i)));
+  }
+
+  function registra(i) {
+    const g = { i, feito: false, erro: "" };
+    glosas.push(g);
+    $("busca").value = "";
+    $("achados").innerHTML = "";
+    abre(g);
+  }
+
+  function salva() {
+    registro(atual).dados = copia(rascunho);
+    atual.feito = true;
+    desenha();
+    lista();
+  }
+
+  function regera() {
+    const tipos = new Set(glosas.map(g => registro(g).tipo));
+    const arquivos = [tipos.has("RAAS") ? "RAAS inteira (AA378803.OUT e protocolo)" : "", tipos.has("BPA-I") || tipos.has("BPA-C") ? "BPA inteiro (PA378803.OUT e RELEXP.PRN)" : ""].filter(Boolean).join(" e ");
+    $("regerada").hidden = false;
+    $("regerada").innerHTML = `<h2>Produção completa gerada de novo, com ${glosas.length} ${glosas.length === 1 ? "correção" : "correções"}</h2><div class="sub" style="margin:2px 0 0">Reenvie ao faturamento: ${arquivos}. Corrija também no PEC para o erro não voltar no próximo mês.</div>`;
+    gera();
+    ir("producao");
+  }
+
+  todos(".menu").forEach(m => m.addEventListener("click", () => ir(m.dataset.pag)));
+  $("gerar").addEventListener("click", gera);
+  $("busca").addEventListener("input", busca);
+  $("salvar").addEventListener("click", salva);
+  $("regerar").addEventListener("click", regera);
+  $("erro").addEventListener("input", () => { atual.erro = $("erro").value; });
+
+  // Atalhos para ver cada estado: simples.html#glosas, #raas, #bpai, #bpac
+  if (location.hash === "#glosas") ir("correcoes");
+  const direto = { "#raas": 0, "#bpai": 2, "#bpac": 3 }[location.hash];
+  if (direto !== undefined) { ir("correcoes"); registra(direto); }
+</script>
+</body>
+</html>

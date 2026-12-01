@@ -30,7 +30,7 @@ def cfg():
 
 def test_unidade_com_casos_de_erro_bloqueia(conn, cfg, tmp_path):
     rel, arquivo, contagem = executa(cfg, 202610, False, tmp_path, conn)
-    assert arquivo is None and not list(tmp_path.glob("PA*"))
+    assert arquivo is None and not list(tmp_path.glob("PA*")) and not (tmp_path / "RELEXP.PRN").exists()
     assert contagem["linhas_c"] >= 2 and contagem["linhas_i"] >= 2
     # articulação 1 + matriciamento 3 + matriciamento sem participantes 4
     assert contagem["quantidade_c"] == 8
@@ -68,6 +68,8 @@ def test_unidade_sem_erros_gera_c_e_i(conn, cfg, tmp_path):
     assert cab["cbc_lin"] == "000003" and cab["cbc_flh"] == "000002"
     assert (c["prd_pa"], c["prd_qt"]) == ("0301080259", "000001")
     assert i["prd_pa"] == "0301080232" and i["prd_ine"].strip() == ""
+    relexp = (tmp_path / "RELEXP.PRN").read_bytes().decode("ascii")
+    assert "NOME : PA999998.OUT" in relexp and f"CAMPO DE CONTROLE : {cab['cbc_smt_vrf']}" in relexp
     assert i["prd_nac"] == "010"
     assert int(cab["cbc_smt_vrf"]) == controle_bpa([("0301080259", 1), ("0301080232", 1)])
     assert contagem["outro_instrumento"] >= 1

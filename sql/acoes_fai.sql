@@ -1,9 +1,11 @@
 -- titulo: Ações da competência vindas da Ficha de Atendimento Individual
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_atd_ind_procedimentos, tb_fat_atendimento_individual, tb_dim_procedimento,
 --          tb_dim_unidade_saude, tb_dim_cbo, tb_dim_profissional, tb_dim_equipe, tb_dim_local_atendimento
 -- parametros: cnes (texto), inicio e fim (inteiros AAAAMMDD)
 -- base: esus-mapeamento-sql/sql/modelagem_dw/06_padrao_anti_fan_out_para_subfatos_satelites_ctes_i.sql
+-- atencao: a base é uma demonstração de junção, e o exemplo dela é um exame. Há indícios de que "avaliado" guarda exames;
+--          confirmar no banco real (docs/verificar_banco_real.md) antes de gerar produção.
 -- observacao: cada linha é um procedimento avaliado. O subfato liga a um único atendimento, sem fan-out.
 --             co_dim_procedimento_avaliado = 1 significa "não informado" (armadilhas.md, item 4).
 SELECT 'FAI'                          AS origem,

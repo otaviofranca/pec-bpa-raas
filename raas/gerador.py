@@ -3,7 +3,9 @@ import collections
 import datetime as dt
 
 from core.banco import limites_competencia
+from core.complementos import falta_no_pec
 from core.controle import controle_raas
+from core.glosas import Correcoes
 from core.layout import monta_linha
 from core.producao import (agrupa_por_pessoa, aponta_duplicados, cep_do_paciente, codigo_municipio, confere_cid,
                            confere_quantidade, confere_sexo_idade, identifica)
@@ -88,15 +90,29 @@ def _data(valor):
     return valor.strftime("%Y%m%d") if valor else ""
 
 
-def _primeira(grupo, dados):
+def _admissao(grupo, dados, reg, rel):
+    """Data da primeira consulta do paciente no CAPS, nunca posterior ao primeiro atendimento.
+
+    A consulta também é um atendimento, então vale a data mais antiga de qualquer ficha, em todo o histórico:
+    é a que não fica depois de nenhuma ação nem muda de um mês para o outro. Avisa quando ela não é a de uma
+    consulta (atendimento individual), por não haver consulta ou por haver atendimento anterior a ela.
+    """
     datas = [dados["primeira_acao"][i] for i in grupo["ids_fat"] if i in dados["primeira_acao"]]
     datas += [a["data_aaaammdd"] for a in grupo["acoes"]]
-    return str(min(datas))
+    admissao = min(datas)
+    consultas = [dados["primeira_consulta"][i] for i in grupo["ids_fat"] if i in dados["primeira_consulta"]]
+    consultas += [a["data_aaaammdd"] for a in grupo["acoes"] if a["origem"] == "FAI"]
+    if not consultas:
+        rel.aviso(reg, "ras_dtiinval", "ADMISSAO_SEM_CONSULTA")
+    elif admissao < min(consultas):
+        rel.aviso(reg, "ras_dtiinval", "ADMISSAO_ANTES_DA_CONSULTA")
+    return str(admissao)
 
 
-def _desfecho(grupo, dados, inicio, fim):
+def _desfecho(grupo, dados, inicio, fim, pelas_condutas):
+    """Sem `pelas_condutas`, só o óbito do cadastro muda o destino; o resto é permanência."""
     linhas = sorted((d for i in grupo["ids_fat"] for d in dados["desfechos"].get(i, [])),
-                    key=lambda d: (d["data_aaaammdd"], d["id_tecnico"]))
+                    key=lambda d: (d["data_aaaammdd"], d["id_tecnico"])) if pelas_condutas else []
     return regras.destino(grupo["paciente"], linhas, inicio, fim)
 
 
@@ -111,16 +127,19 @@ def valores_paciente(co_cidadao, grupo, dados, cfg, competencia, sigtap, rel):
     cids = _cids(linhas_cid, reg, rel, aceitos)
     cadastro, condicoes = dados["cadastros"].get(co_cidadao), dados["condicoes"].get(co_cidadao)
     drogas = regras.tipos_de_droga([normaliza_cid(c["cid"]) for c in linhas_cid], cadastro, condicoes)
-    destino, conclusao = _desfecho(grupo, dados, inicio, fim)
+    destino, conclusao = _desfecho(grupo, dados, inicio, fim, cfg_raas.get("destino_pelas_condutas", True))
     cobertura, cnes_esf = regras.cobertura_esf(dados["vinculos"].get(co_cidadao), cfg_raas["siglas_equipe_esf"])
     raca = paciente["raca_ms"]
     sem_numero = paciente["sem_numero"] == 1
+    municipio = codigo_municipio(paciente, reg, rel, "ras_munpcnte")
+    if cfg_raas.get("municipio_sem_dv"):  # 6 dígitos; o campo de 7 fica com espaço no fim
+        municipio = municipio[:6]
     return {
         "ras_coduf": cfg["uf_ibge"], "ras_cmp": competencia, "ras_codcnes": cfg["cnes"], "ras_cnspct": cns,
-        "ras_dtiinval": _primeira(grupo, dados), "ras_nomepcnte": paciente["nome"], "ras_nomemae": paciente["nome_mae"],
+        "ras_dtiinval": _admissao(grupo, dados, reg, rel), "ras_nomepcnte": paciente["nome"], "ras_nomemae": paciente["nome_mae"],
         "ras_logpcnte": paciente["logradouro"], "ras_numpcnte": None if sem_numero else paciente["numero"],
         "ras_cplpcnte": paciente["complemento"], "ras_ceppcnte": cep_do_paciente(paciente, reg, rel, "ras_ceppcnte"),
-        "ras_munpcnte": codigo_municipio(paciente, reg, rel, "ras_munpcnte"), "ras_datanascim": _data(paciente["data_nascimento"]),
+        "ras_munpcnte": municipio, "ras_datanascim": _data(paciente["data_nascimento"]),
         "ras_sexopcnte": (paciente["sexo"] or "")[:1], "ras_raca": raca,
         "ras_nomeresp": _nome_responsavel(paciente, paciente["data_nascimento"], fim_data),
         "ras_nascpcnte": cfg_raas["nacionalidade_padrao"],
@@ -128,7 +147,7 @@ def valores_paciente(co_cidadao, grupo, dados, cfg, competencia, sigtap, rel):
         "ras_celular": so_digitos(paciente["celular"]),
         "ras_motsaida": cfg_raas["motivo_saida_por_destino"].get(destino), "ras_dtobitoalta": conclusao,
         "pap_cidp": cids[0], "pap_cids1": cids[1], "pap_cids2": cids[2], "pap_cids3": cids[3],
-        "ras_origempcn": cfg_raas["origem_padrao"], "ras_cobertura_esf": cobertura, "ras_cnes_esd": cnes_esf,
+        "ras_carate": cfg_raas.get("carater_padrao"), "ras_origempcn": cfg_raas["origem_padrao"], "ras_cobertura_esf": cobertura, "ras_cnes_esd": cnes_esf,
         "ras_total_acoes": str(len(grupo["acoes"])), "ras_dest_paciente": destino, "ras_org": cfg_raas["org_linha_15"],
         "ras_situacao_rua": regras.em_situacao_rua(dados["situacao_rua"].get(co_cidadao), cadastro),
         "ras_usu_droga": "S" if drogas else "N", "ras_usu_tipo_droga": drogas, "ras_autorizacao": None,
@@ -178,16 +197,20 @@ def _cabecalho(folhas, controle, cfg, competencia, data_geracao):
             "cbc_bdversao": raas["versao_bdsia"]}
 
 
-def monta_remessa(dados, cfg, competencia, sigtap, layout, rel, data_geracao):
+def monta_remessa(dados, cfg, competencia, sigtap, layout, rel, data_geracao, correcoes=None):
     """Devolve (linhas com CR+LF, contagens). Problemas ficam em `rel`."""
     competencia = str(competencia)
+    correcoes = correcoes or Correcoes()
     acoes, contagem = seleciona_acoes(dados["acoes"], sigtap, rel)
     grupos = agrupa_por_pessoa(acoes, dados["pacientes"], rel)
     aponta_duplicados(grupos, rel, "ras_cnspct", "ras_cpfpct")
     corpo, somas_acoes, somas_pacientes = [], [], []
     for co_cidadao in sorted(grupos):
         grupo = grupos[co_cidadao]
+        chave = f"raas:{co_cidadao}"
         folha = valores_paciente(co_cidadao, grupo, dados, cfg, competencia, sigtap, rel)
+        folha = correcoes.aplica(chave, folha, f"paciente:{co_cidadao}", rel, sigtap, tipo="RAAS", co_cidadao=co_cidadao,
+                                 pec_sem_documento=falta_no_pec(grupo["paciente"]))
         corpo.append(monta_linha(layout["15"], folha, f"paciente:{co_cidadao}", rel))
         somas_pacientes.append((cfg["cnes"], folha["ras_cnspct"] or "0"))
         confere_quantidade(grupo["acoes"], sigtap, f"paciente:{co_cidadao}", "ras_acao", rel)
@@ -196,8 +219,11 @@ def monta_remessa(dados, cfg, competencia, sigtap, layout, rel, data_geracao):
             confere_sexo_idade(info, grupo["paciente"], acao["data_aaaammdd"], reg, "ras_acao", rel)
             confere_cid(info, folha["pap_cidp"], reg, "pap_cidp", rel)
             valores = valores_acao(acao, folha, sigtap, cfg["raas"], rel)
-            corpo.append(monta_linha(layout["16"], valores, _reg_acao(acao), rel))
-            somas_acoes.append((valores["ras_acao"], valores["ras_qtd"]))
+            valores = correcoes.aplica(f"{chave}:{reg}", valores, reg, rel, sigtap, tipo="RAAS-ACAO", paciente=chave)
+            corpo.append(monta_linha(layout["16"], valores, reg, rel))
+            quantidade = str(valores["ras_qtd"])  # correção inválida já virou erro na montagem da linha
+            somas_acoes.append((valores["ras_acao"], quantidade if quantidade.isdigit() else "0"))
+    correcoes.confere_todas(rel, "raas:")
     controle = controle_raas(somas_acoes, somas_pacientes)
     valores_cab = _cabecalho(len(grupos), controle, cfg, competencia, data_geracao)
     linhas = [monta_linha(layout["01"], valores_cab, "cabecalho", rel)] + corpo

@@ -1,4 +1,4 @@
-"""CNS ou CPF digitado na janela, para paciente sem nenhum dos dois no PEC.
+"""CNS ou CPF digitado na ficha, para paciente sem nenhum dos dois no PEC. Vale para todos os meses.
 
 O PEC sempre tem prioridade: o número digitado só vale enquanto o cadastro estiver vazio.
 O arquivo fica em dados/complementos/, fora do Git, e o número nunca vai para relatório ou log.
@@ -17,10 +17,10 @@ CABECALHO_PENDENCIAS = "paciente;data;procedimento;cbo"
 
 
 def _caminho(cnes, pasta):
-    return pathlib.Path(pasta) / f"{cnes}.json"
+    return pathlib.Path(pasta or PASTA) / f"{cnes}.json"
 
 
-def carrega(cnes, pasta=PASTA):
+def carrega(cnes, pasta=None):
     """Devolve {co_cidadao em texto: {"tipo": "cns" ou "cpf", "numero": dígitos}}."""
     caminho = _caminho(cnes, pasta)
     return json.loads(caminho.read_text(encoding="utf-8")) if caminho.is_file() else {}
@@ -44,7 +44,7 @@ def tipo_do_numero(numero):
     return None
 
 
-def salva(cnes, co_cidadao, numero, pasta=PASTA):
+def salva(cnes, co_cidadao, numero, pasta=None):
     """Guarda o número válido e devolve o tipo, ou None sem gravar se for inválido."""
     tipo = tipo_do_numero(numero)
     if tipo is None:
@@ -55,7 +55,7 @@ def salva(cnes, co_cidadao, numero, pasta=PASTA):
     return tipo
 
 
-def remove(cnes, co_cidadao, pasta=PASTA):
+def remove(cnes, co_cidadao, pasta=None):
     itens = carrega(cnes, pasta)
     if itens.pop(str(co_cidadao), None) is not None:
         _grava(cnes, itens, pasta)
@@ -72,11 +72,17 @@ def aplica(dados, complementos, rel):
         if not item:
             continue
         paciente[item["tipo"]] = item["numero"]
+        paciente["documento_digitado"] = True
         if item["tipo"] == "cpf":
             paciente["sem_cpf"] = 0
         if co_cidadao not in avisados:
             avisados.add(co_cidadao)
             rel.aviso(f"{PREFIXO_PACIENTE}{co_cidadao}", "documento", "DOCUMENTO_DIGITADO")
+
+
+def falta_no_pec(paciente):
+    """O PEC não tem CNS nem CPF deste paciente, tenha ou não um número digitado aqui."""
+    return bool(paciente.get("documento_digitado")) or not (so_digitos(paciente["cns"]) or so_digitos(paciente["cpf"]))
 
 
 def _sem_documento(rel):

@@ -45,6 +45,7 @@ Hoje: `bpa.preenche_ine`, por unidade. Com `false` (CAPS), o campo sai em branco
 | 6 | Cabeçalho RAAS com 159 posições, como no PDF, configurável | Teste de importação no RAAS3. Reais têm 144 + CR+LF |
 | 7 | `ras_dtobitoalta` como AAAAMMDD | PDF escreve "AAMMDD", mas o campo tem 8 posições |
 | 7a | Origem `01` (demanda espontânea) para todos os pacientes (decisão do responsável) | Se a FMS aceita: o PEC não permite informar 02 a 06 |
+| 7c | Destino permanência (00) para todos, mesmo com alta ou encaminhamento; só o óbito muda (decisão do responsável) | Se a FMS aceita |
 | 7b | Motivo de saída por destino: permanência 21, outro CAPS 31, alta 18, óbito 41 (Portarias 719/2007 e 384/2010) | Se esses códigos servem. O PEC não diz o motivo da alta nem quem emitiu a declaração de óbito |
 
 ## Definições necessárias para as Etapas 3 e 4
@@ -57,7 +58,7 @@ Hoje: `bpa.preenche_ine`, por unidade. Com `false` (CAPS), o campo sai em branco
 | 10 | Caráter do atendimento no BPA-I (`prd-caten`) | O manual exige e o PEC não tem. Configurado como `01` (eletivo) para todos: confirmar |
 | 10a | Contagem no BPA-C | Regra adotada, do guia de Porto Alegre: ação institucional conta 1 por atividade; matriciamento, 1 por usuário. Confirmar se a FMS segue a mesma |
 | 10b | BPA-C e BPA-I no mesmo arquivo | Arquivos reais nunca misturam os dois. O layout permite. Testar no BPA-Mag, inclusive o total de folhas do cabeçalho |
-| 11 | Destino do arquivo | Em `caps_ad.yml`: Secretaria Estadual do Piauí, indicador E, informado pelo responsável. A ficha do CNES mostra gestão municipal: confirmar se o arquivo vai mesmo para o Estado |
+| 11 | Destino do arquivo | Resolvido em 16/11/2026: FUNDACAO MUNICIPAL DE SAUDE, indicador M, como nas remessas reais de 10/2026 do BPA-Mag e do RAAS |
 | 12 | Nacionalidade | Resolvido pelo responsável: brasileira (`10`, com zero à esquerda para completar 3 posições: `010`) para todos. Paciente estrangeiro também sai como brasileiro |
 | 13 | Regras para dados da RAAS sem coluna no PEC | A unidade não fará digitação por paciente, exceto CNS ou CPF de quem não tem nenhum dos dois no PEC. Aprovar as regras marcadas como REGRA em `mapeamento_raas.md`: início da validade, motivo de saída, origem, destino, drogas por CID, cobertura de ESF. Sem fonte no PEC: destino 02 |
 | 14 | Local da ação | No CAPS AD, sempre C (CAPS), decisão do responsável, inclusive em atendimento domiciliar e promoção de contratualidade no território. Confirmar se a FMS aceita |

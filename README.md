@@ -4,8 +4,8 @@ Lê a produção registrada no banco do PEC e-SUS APS e gera os arquivos do DATA
 
 | Sistema | Arquivo | Importar em |
 |---|---|---|
-| BPA (BPA-C e BPA-I) | `PAxxxxxx.mmm` | BPA-Mag |
-| RAAS-PSI | `AAxxxxxx.mmm` | RAAS3 |
+| BPA (BPA-C e BPA-I) | `PAxxxxxx.mmm` e `RELEXP.PRN` (controle de remessa, entregue junto) | BPA-Mag |
+| RAAS-PSI | `AAxxxxxx.mmm` e `AAxxxxxx_PROTOCOLO.mmm` (relatório entregue junto) | RAAS3 |
 
 `xxxxxx` são os 6 primeiros dígitos do CNES, e `mmm` é o mês (`JAN` a `DEZ`).
 
@@ -17,7 +17,7 @@ Lê a produção registrada no banco do PEC e-SUS APS e gera os arquivos do DATA
 - O banco é acessado **somente para leitura**, de preferência em uma cópia ou réplica, com autorização formal da FMS.
 - A senha fica só no `.env`, que não entra no Git.
 - Relatórios e mensagens mostram apenas contagens e IDs técnicos, nunca nome, CNS, CPF ou endereço. A única exceção é a tela **Completar CNS/CPF**, que mostra o nome buscado no PEC na hora, sem gravar em arquivo.
-- `saida/`, `referencia_real/`, `dados/cnes/` e `dados/complementos/` ficam fora do Git. `dados/cnes/` guarda CNS e CBO dos profissionais da unidade. `dados/complementos/` guarda o CNS ou CPF digitado na janela: não copie nem envie essa pasta.
+- `saida/`, `referencia_real/`, `dados/cnes/` e `dados/complementos/` ficam fora do Git. `dados/cnes/` guarda CNS e CBO dos profissionais da unidade. `dados/complementos/` guarda as correções de glosa, que podem ter nomes e documentos: não copie nem envie essa pasta.
 - Os testes usam dados fictícios. A exceção é `tests/test_referencia_real.py`, que lê os arquivos reais e mostra só contagens: não rode esse teste com `pytest -l`.
 - `tools/popula_banco_ficticio.py` é o único script que grava em banco. Ele recusa qualquer banco que não seja o simulado.
 
@@ -33,15 +33,25 @@ python -m pip install -r requirements.txt
 
 Copie `.env.example` para `.env` e preencha com o acesso **somente leitura** fornecido pela TI da FMS. Para trocar de banco, altere só o `.env`.
 
-## Usar pela janela
+## Usar pela tela
 
-Dê dois cliques em `Abrir sistema.bat`. A janela faz a mesma rotina mensal, sem usar o terminal:
+Dê dois cliques em `Abrir sistema.bat`. A tela abre em uma janela própria e é servida só neste computador (127.0.0.1); fecha sozinha alguns minutos depois que a janela é fechada.
 
-1. Escolha a unidade, o mês, o ano e os arquivos (RAAS, BPA ou os dois).
-2. **Atualizar CNES**, uma vez por mês.
-3. **Validar**, e confira a tabela: erros em vermelho primeiro, depois os avisos.
-4. Corrija no PEC o que for preciso e valide de novo. Paciente sem CNS e sem CPF no PEC pode ser resolvido em **Completar CNS/CPF**: selecione o paciente, digite o número e valide de novo. O número é conferido, fica só neste computador e deixa de valer quando o PEC tiver o documento.
-5. **Gerar arquivos**, e use **Abrir pasta** para pegar o resultado.
+**Produção**
+
+1. Escolha o mês nas setas. **Atualizar base do CNES**, uma vez por mês.
+2. **Buscar dados do PEC** e confira os quadros. O que impede gerar aparece logo abaixo; em erro de usuário, **Corrigir** leva à ficha dele.
+3. **Gerar arquivos**, e **Abrir pasta** para pegar o resultado.
+
+**Glosas** (o faturamento informa o erro)
+
+1. Procure o registro pelo nome, CPF ou procedimento.
+2. Anote o erro informado, altere o campo no formulário e **Salvar correção**.
+3. Com todas corrigidas, **Gerar a produção completa de novo** e reenvie todos os arquivos.
+
+Quem não tem CPF nem cartão SUS no PEC se resolve na mesma ficha (no quadro de erros, **Corrigir**): o número digitado vale em todos os meses, até o PEC ser preenchido. As demais correções valem só para o mês.
+
+A correção fica só neste computador (`dados/complementos/`), vale para o arquivo e é aplicada em toda geração daquele mês, inclusive pelo terminal. O PEC não muda: corrija lá também. Se o PEC mudar depois, ou o registro sumir da produção, a geração é bloqueada até você conferir ou remover a glosa.
 
 Se aparecer "Falta instalar o sistema", siga a seção de instalação abaixo.
 
@@ -148,6 +158,7 @@ Copie `config/caps_ad.yml` para `config/<nome>.yml` e rode com `--unidade <nome>
 | Chave | Conteúdo |
 |---|---|
 | `versao_sistema` | Versão do BPA-Mag |
+| `versao_bdsia` | Opcional; `auto` ou fixa. Só aparece como "Versao banco" no `RELEXP.PRN` |
 | `org` | Campo de origem do registro |
 | `instrumento_quando_ambos` | `C` ou `I`, para procedimentos que aceitam os dois |
 | `instrumento_por_procedimento` | Exceções por código, por exemplo `{"0301080313": "C"}` |
@@ -185,7 +196,7 @@ Os testes marcados como `banco` precisam do banco simulado e são pulados sem el
 | Pasta | Conteúdo |
 |---|---|
 | `raas/`, `bpa/` | Regras e geração de cada sistema |
-| `interface/` | Janela do Windows, que chama os mesmos comandos |
+| `interface/` | Tela do sistema (servidor local e páginas), que chama os mesmos comandos de RAAS, BPA e CNES |
 | `core/` | Layout, validadores, relatório, banco, SIGTAP, CNES e BDSIA |
 | `sql/` | Uma consulta ao PEC por arquivo. Ajustes para o banco real são feitos aqui |
 | `layouts/` | Especificações geradas de `docs/layout_*.md` |

@@ -1,16 +1,19 @@
 """Linha de comando: python -m bpa --unidade <nome> --competencia AAAAMM [--validar-apenas]."""
 import argparse
 import copy
+import datetime as dt
 import pathlib
 import sys
 
 from bpa.gerador import monta_remessa
-from core import complementos
+from bpa.relexp import NOME as NOME_RELEXP, grava_relexp, monta_relexp
+from core import bdsia, complementos
 from core.arquivo import grava_arquivo, nome_arquivo
 from core.banco import ErroBanco, conecta_somente_leitura
 from core.cnes import confere_unidade
 from core.config import ErroConfig, ajustes_layout, carrega_config
 from core.extracao import extrai
+from core.glosas import Correcoes
 from core.layout import ErroLayout, carrega_layout
 from core.producao import restringe_procedimentos
 from core.relatorio import Relatorio
@@ -40,8 +43,11 @@ def valida_config_bpa(cfg):
         raise ErroConfig("Instrumento em bpa deve ser C ou I")
 
 
-def executa(cfg, competencia, validar_apenas, pasta_saida, conn):
-    """Roda extração, validação e, sem erros, a gravação. Devolve (relatório, arquivo, contagens)."""
+def executa(cfg, competencia, validar_apenas, pasta_saida, conn, data_geracao=None, correcoes=None):
+    """Roda extração, validação e, sem erros, a gravação do PA e do RELEXP.PRN.
+
+    As correções de glosa guardadas para o mês entram sempre. Devolve (relatório, arquivo, contagens).
+    """
     competencia = str(competencia)
     valida_config_bpa(cfg)
     rel = Relatorio()
@@ -51,14 +57,17 @@ def executa(cfg, competencia, validar_apenas, pasta_saida, conn):
     complementos.aplica(dados, complementos.carrega(cfg["cnes"]), rel)
     restringe_procedimentos(dados, cfg.get("procedimentos_permitidos"), rel)
     confere_unidade(cfg, dados, competencia, sigtap, rel)
-    linhas, contagem = monta_remessa(dados, cfg, competencia, sigtap, layout, rel)
+    correcoes = correcoes or Correcoes.da_unidade(cfg["cnes"], competencia)
+    linhas, contagem = monta_remessa(dados, cfg, competencia, sigtap, layout, rel, correcoes)
     contagem["sigtap_competencia"] = sigtap_usada
+    versao_bdsia = bdsia.informativa(cfg["bpa"].get("versao_bdsia"), competencia, rel)
     pasta = pathlib.Path(pasta_saida)
     rel.grava(pasta / "relatorio_bpa.txt")
     complementos.grava_pendencias(pasta / "pendencias_documento_bpa.txt", dados, rel)
     arquivo = None
     if not validar_apenas and not rel.tem_erros:
         arquivo = grava_arquivo(pasta / nome_arquivo("bpa", cfg["cnes"], competencia), linhas, rel)
+        grava_relexp(pasta, monta_relexp(linhas[0], layout["01"], arquivo.name, data_geracao or dt.date.today(), versao_bdsia))
     return rel, arquivo, contagem
 
 
@@ -87,6 +96,7 @@ def main():
     print(f"Relatório: {pasta / 'relatorio_bpa.txt'}")
     if arquivo:
         print(f"Arquivo gerado: {arquivo}")
+        print(f"Relatório de remessa: {pasta / NOME_RELEXP}")
     elif not args.validar_apenas:
         print("Arquivo NÃO gerado: há erros bloqueantes.")
     sys.exit(1 if rel.tem_erros else 0)

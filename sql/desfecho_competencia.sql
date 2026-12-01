@@ -1,5 +1,5 @@
 -- titulo: Condutas de alta e encaminhamento a CAPS registradas na competência
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_atendimento_individual, tb_dim_unidade_saude
 -- parametros: cnes (texto), inicio e fim (inteiros AAAAMMDD)
 SELECT a.co_seq_fat_atd_ind       AS id_tecnico,

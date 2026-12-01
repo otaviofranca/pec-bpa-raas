@@ -29,8 +29,14 @@ def test_pessoas_sao_ficticias_e_sem_digitos_no_nome():
         novos = [c for c in cidadaos if c["co_seq_cidadao"] in range(inicio, inicio + len(nomes))]
         assert len(novos) == len(nomes)
         for c in novos:
-            assert c["no_cidadao"].startswith("TESTE PACIENTE ") and not re.search(r"\d", c["no_cidadao"] + c["no_mae"])
+            texto = c["no_cidadao"] + c["no_mae"]
+            assert c["no_cidadao"].startswith("TESTE ") and c["no_mae"].startswith("TESTE ") and not re.search(r"\d", texto)
+            assert "TESTE" in c["ds_logradouro"] and "TESTE" in c["no_bairro"] and "TESTE" in c["ds_complemento"]
+            assert c["ds_email"].startswith("teste.") and len(c["ds_email"]) <= 40
+            assert len(c["nu_telefone_contato"]) == 10 and len(c["nu_telefone_celular"]) == 11
         assert [c["nu_cpf"] for c in novos].count(None) == 1
+        sexo = {"F": "FEMININO", "M": "MASCULINO"}
+        assert [c["no_sexo"] for c in novos] == [sexo[p[1]] for p in nomes]
 
 
 def _datas(dias):

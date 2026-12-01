@@ -73,6 +73,8 @@ def test_unidade_sem_erros_gera_arquivo(conn, cfg, tmp_path):
     assert pac["ras_dtiinval"] == "20261020"
     assert pac["ras_nascpcnte"] == "010" and pac["ras_autorizacao"].strip() == ""
     assert contagem["sigtap_competencia"] == "202610"
+    protocolo = (tmp_path / "AA999998_PROTOCOLO.OUT").read_bytes().decode("latin-1")
+    assert "ATENDIMENTOS EXPORTADOS : 1" in protocolo
 
 
 def resultado_paciente(conn, cfg, tmp_path, co_cidadao):
