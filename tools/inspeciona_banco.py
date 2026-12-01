@@ -122,7 +122,7 @@ def versoes_pec(cur, schema):
             continue
         cur.execute(sql.format(t=f'"{schema}"."{tabela}"'))
         linhas = cur.fetchall()
-        valores = "; ".join(" | ".join(str(c) for c in l) for l in linhas) or "sem registros"
+        valores = "; ".join(" | ".join(str(c) for c in linha) for linha in linhas) or "sem registros"
         achados.append(f"{tabela}.{coluna}: {valores}")
     return achados
 
@@ -136,7 +136,7 @@ def inspeciona(cur, schema):
         saida.append(f"# versao_pec {item}")
 
     cur.execute(SQL_TABELAS, (schema, padrao))
-    tabelas = [l[0] for l in cur.fetchall()]
+    tabelas = [linha[0] for linha in cur.fetchall()]
     contagem = {}
     for t in tabelas:
         contagem[grupo(t)] = contagem.get(grupo(t), 0) + 1
@@ -175,8 +175,8 @@ def main():
         conn.close()
 
     pathlib.Path(args.saida).write_text("\n".join(linhas) + "\n", encoding="utf-8")
-    n_tab = sum(1 for l in linhas if l.startswith("TABELA"))
-    n_col = sum(1 for l in linhas if l.startswith("COLUNA"))
+    n_tab = sum(1 for linha in linhas if linha.startswith("TABELA"))
+    n_col = sum(1 for linha in linhas if linha.startswith("COLUNA"))
     print(f"OK: {n_tab} tabelas, {n_col} colunas gravadas em {args.saida}")
 
 

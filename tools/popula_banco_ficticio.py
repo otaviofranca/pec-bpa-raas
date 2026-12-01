@@ -20,14 +20,10 @@ import argparse
 import calendar
 import datetime as dt
 import os
-import pathlib
 import sys
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ))
-
-from core.config import carrega_config  # noqa: E402
-from core.validadores import cns_valido  # noqa: E402
+from pec_bpa_raas.core.config import carrega_config
+from pec_bpa_raas.core.validadores import cns_valido
 
 BANCO_ESPERADO = "pec_simulado"
 COMPETENCIA = 202610
@@ -68,8 +64,19 @@ CID_POLIDROGAS_A, CID_POLIDROGAS_B = 5, 6
 PROC_FAMILIAR, PROC_DOMICILIAR, PROC_CORPORAIS, PROC_ACOLHIMENTO_DIURNO = 14, 15, 16, 17
 PROC_EXPRESSIVAS, PROC_CRISE, PROC_REABILITACAO, PROC_CONTRATUALIDADE = 18, 19, 20, 21
 CIDADAO_IMPORTACAO, CIDADAO_RAAS = 3000, 3200  # registros do DW 8000+ e 8200+, longe de FAT_SO_CNS
-NOMES_IMPORTACAO = ("ALFA", "BRAVO", "CHARLIE", "DELTA", "ECO", "FOXTROT", "GOLF", "HOTEL", "INDIA", "JULIETT", "KILO", "LIMA")
-NOMES_RAAS = ("MIKE", "NOVEMBER", "OSCAR", "PAPA", "QUEBEC", "ROMEO", "SIERRA", "TANGO", "UNIFORM", "VICTOR")
+# Pessoas inventadas: (nome, sexo, nome da mãe). No arquivo, todo nome começa com "TESTE".
+NOMES_IMPORTACAO = (("JULIANA MOURA", "F", "SONIA MOURA"), ("PAULO ARAUJO", "M", "VERA ARAUJO"),
+                    ("SANDRA BARROS", "F", "IRENE BARROS"), ("MARCOS CARVALHO", "M", "DALVA CARVALHO"),
+                    ("PATRICIA GOMES", "F", "NEIDE GOMES"), ("RAFAEL MARTINS", "M", "GLORIA MARTINS"),
+                    ("CLAUDIA ROCHA", "F", "MARTA ROCHA"), ("BRUNO DIAS", "M", "ALICE DIAS"),
+                    ("ADRIANA MELO", "F", "BEATRIZ MELO"), ("FELIPE CASTRO", "M", "CELIA CASTRO"),
+                    ("LUANA NUNES", "F", "DORA NUNES"), ("DIEGO RIBEIRO", "M", "EVA RIBEIRO"))
+NOMES_RAAS = (("MARIA SILVA", "F", "ANA SILVA"), ("JOSE SANTOS", "M", "FRANCISCA SANTOS"),
+              ("ANA OLIVEIRA", "F", "RAIMUNDA OLIVEIRA"), ("JOAO SOUSA", "M", "TERESA SOUSA"),
+              ("FRANCISCA LIMA", "F", "MARIA LIMA"), ("ANTONIO PEREIRA", "M", "LUZIA PEREIRA"),
+              ("RAIMUNDA COSTA", "F", "JOANA COSTA"), ("PEDRO ALVES", "M", "CARMEN ALVES"),
+              ("LUCIA RODRIGUES", "F", "HELENA RODRIGUES"), ("CARLOS FERREIRA", "M", "ROSA FERREIRA"))
+BAIRROS_TESTE = ("TESTE CENTRO", "TESTE DIRCEU", "TESTE MOCAMBINHO", "TESTE PIÇARRA", "TESTE ITARARE")
 DIAS_IMPORTACAO = (20261103, 20261104, 20261105, 20261106, 20261109)  # dias úteis até 09/11/2026
 DIAS_OUTUBRO = (20261001, 20261005, 20261007, 20261013, 20261015, 20261020, 20261022, 20261027, 20261029)
 OBITO_RAAS = dt.date(2026, 10, 30)
@@ -350,9 +357,9 @@ def _dimensoes_importacao(m, cnes):
                no_unidade_saude="UNIDADE PARA TESTE DE IMPORTACAO", st_registro_valido=1)
     for pk, cbo in ((CBO_ASSISTENTE_SOCIAL, "251605"), (CBO_PSIQUIATRA, "225133")):
         m.adiciona("tb_dim_cbo", co_seq_dim_cbo=pk, nu_cbo=cbo, no_cbo="CBO DE TESTE", st_registro_valido=1)
-    for pk, nome, semente in ((PROF_C, "C", 300), (PROF_D, "D", 400)):
+    for pk, nome, semente in ((PROF_C, "TESTE ASSISTENTE SOCIAL", 300), (PROF_D, "TESTE PSIQUIATRA", 400)):
         m.adiciona("tb_dim_profissional", co_seq_dim_profissional=pk, nu_cns=cns_ficticio(semente),
-                   no_profissional=f"PROFISSIONAL FICTICIO {nome}", st_registro_valido=1)
+                   no_profissional=nome, st_registro_valido=1)
     for pk, codigo in ((PROC_PROTAGONISMO, "0301080267"), (PROC_REDUCAO_DANOS, "0301080313"), (PROC_SRT, "0301080321"),
                        (PROC_APOIO_RESIDENCIAL, "0301080330"), (PROC_MATRICIAMENTO_URGENCIA, "0301080399"),
                        (PROC_FAMILIAR, "0301080224"), (PROC_DOMICILIAR, "0301080240"), (PROC_CORPORAIS, "0301080275"),
@@ -363,13 +370,21 @@ def _dimensoes_importacao(m, cnes):
         m.adiciona("tb_dim_cid", co_seq_dim_cid=pk, nu_cid=cid, no_cid="CID DE TESTE", st_registro_valido=1)
 
 
-def _pacientes_importacao(m, nomes, primeiro_co, primeira_semente, ajustes_por_indice=None):
-    """Nomes só com letras e iniciados por TESTE. O último paciente tem só CNS."""
+def _dados_pessoa(i, nome, sexo, mae):
+    """Todos os campos de cadastro preenchidos, sempre com TESTE onde há texto livre."""
+    primeiro, sobrenome = nome.split()[0], nome.split()[-1]
+    return dict(no_cidadao=f"TESTE {nome}", no_mae=f"TESTE {mae}", no_sexo="FEMININO" if sexo == "F" else "MASCULINO",
+                ds_logradouro=f"RUA TESTE {sobrenome}", nu_numero=str(100 + i * 7), ds_complemento="CASA TESTE",
+                no_bairro=BAIRROS_TESTE[i % len(BAIRROS_TESTE)], nu_telefone_contato=f"8632{21000 + i:06d}"[:10],
+                nu_telefone_celular=f"869880{10000 + i:05d}", ds_email=f"teste.{primeiro}.{sobrenome}@exemplo.com".lower())
+
+
+def _pacientes_importacao(m, pessoas, primeiro_co, primeira_semente, ajustes_por_indice=None):
+    """Pessoas inventadas, com nome iniciado por TESTE. A última tem só CNS."""
     fats = []
-    for i, nome in enumerate(nomes):
-        ajustes = dict(no_cidadao=f"TESTE PACIENTE {nome}", no_mae=f"TESTE MAE {nome}", ds_logradouro=f"RUA TESTE {nome}",
-                       no_bairro="BAIRRO TESTE")
-        if i == len(nomes) - 1:
+    for i, (nome, sexo, mae) in enumerate(pessoas):
+        ajustes = _dados_pessoa(i, nome, sexo, mae)
+        if i == len(pessoas) - 1:
             ajustes["nu_cpf"] = None
         ajustes.update((ajustes_por_indice or {}).get(i, {}))
         fats.append(novo_cidadao(m, primeiro_co + i, primeira_semente + i, **ajustes))
@@ -378,7 +393,7 @@ def _pacientes_importacao(m, nomes, primeiro_co, primeira_semente, ajustes_por_i
 
 def quem(i):
     """Profissional e CBO fictícios, em rodízio."""
-    return dict(zip(("prof", "cbo"), EXECUTORES[i % len(EXECUTORES)]))
+    return dict(zip(("prof", "cbo"), EXECUTORES[i % len(EXECUTORES)], strict=True))
 
 
 def _producao_raas(m):

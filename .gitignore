@@ -1,19 +1,21 @@
-# Segredos
+# Regras de LGPD e segurança: ver SECURITY.md. O gancho .githooks/pre-commit confere de novo antes de cada commit.
+
+# ===== Segredos =====
 .env
 .env.*
 !.env.example
 
-# Dados reais (LGPD): nunca versionar
+# ===== Dados reais (LGPD): nunca versionar =====
 referencia_real/
 saida/
 entrada/
 dados/cnes/
 dados/complementos/
 
-# Repositório externo, com Git próprio
-esus-mapeamento-sql/
+# Saída da inspeção do banco (revela a estrutura interna da unidade)
+inspecao_banco*.txt
 
-# Arquivos de produção do BPA/RAAS (PAxxxxxx.mmm, AAxxxxxx.mmm)
+# Arquivos de produção do BPA/RAAS (PAxxxxxx.mmm, AAxxxxxx.mmm e protocolos)
 *.JAN
 *.FEV
 *.MAR
@@ -45,16 +47,39 @@ esus-mapeamento-sql/
 *.xps
 *.XPS
 
-# CSVs de dados: tabelas auxiliares sem dado pessoal devem ser liberadas
-# uma a uma, com exceção explícita (!caminho/arquivo.csv)
+# Bancos locais do BPA-Mag e do RAAS3 (dados reais)
+*.FDB
+*.fdb
+*.GDB
+*.gdb
+*.GBK
+*.gbk
+*.FBK
+*.fbk
+
+# CSVs de dados: tabela auxiliar sem dado pessoal só entra com exceção explícita (!caminho/arquivo.csv)
 *.csv
 
-# Saída da inspeção do banco (pode revelar estrutura interna da unidade)
-inspecao_banco*.txt
+# ===== Repositório externo, com Git próprio =====
+esus-mapeamento-sql/
 
-# Python
+# ===== Python e ferramentas =====
 __pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
 .venv/
 venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ===== Editores e sistema =====
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+.DS_Store

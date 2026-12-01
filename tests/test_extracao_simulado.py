@@ -8,8 +8,8 @@ import collections
 import pytest
 
 import popula_banco_ficticio as pop
-from core.banco import ErroBanco, conecta_somente_leitura, consulta, limites_competencia
-from core.validadores import cns_valido, sigtap_valido
+from pec_bpa_raas.core.banco import ErroBanco, conecta_somente_leitura, consulta, limites_competencia
+from pec_bpa_raas.core.validadores import cns_valido, sigtap_valido
 
 pytestmark = pytest.mark.banco
 

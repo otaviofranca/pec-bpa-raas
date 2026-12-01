@@ -3,13 +3,13 @@ import datetime as dt
 
 import pytest
 
-from core.config import ErroConfig
-from core.controle import controle_raas
-from core.layout import carrega_layout, interpreta_linha
-from core.relatorio import Relatorio
+from pec_bpa_raas.core.config import ErroConfig
+from pec_bpa_raas.core.controle import controle_raas
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.raas import gerador, regras
+from pec_bpa_raas.raas.__main__ import valida_config_raas
 from popula_banco_ficticio import cns_ficticio, cpf_ficticio
-from raas import gerador, regras
-from raas.__main__ import valida_config_raas
 
 
 @pytest.mark.parametrize("cids,cad,cond,esperado", [
@@ -113,7 +113,74 @@ def dados_base(pacientes=None, acoes=None):
     pacientes = pacientes or {11: paciente_base()}
     return dict(acoes=acoes or [acao_base()], pacientes=pacientes,
                 cids={11: [dict(id_tecnico=1, cid="F200", data_aaaammdd=20261010)]}, cids_historico={}, desfechos={},
-                primeira_acao={11: 20250301}, cadastros={}, situacao_rua={}, condicoes={}, vinculos={})
+                primeira_acao={11: 20250301}, primeira_consulta={11: 20250301}, cadastros={}, situacao_rua={}, condicoes={},
+                vinculos={})
+
+
+def _monta_com(cfg_raas_extra, dados):
+    cfg = {**CFG, "raas": {**CFG["raas"], **cfg_raas_extra}}
+    rel = Relatorio()
+    layout = carrega_layout("raas", {"15": {"campos": {"ras_autorizacao": {"obrigatorio": False}}}})
+    linhas, _ = gerador.monta_remessa(dados, cfg, "202610", SIGTAP, layout, rel, dt.date(2026, 11, 9))
+    return interpreta_linha(layout["15"], linhas[1]), rel
+
+
+AVISOS_ADMISSAO = {"ADMISSAO_SEM_CONSULTA", "ADMISSAO_ANTES_DA_CONSULTA"}
+
+
+def _admissao_com(primeira_acao, primeira_consulta, acoes=None):
+    d = dados_base(acoes=acoes)
+    d["primeira_acao"], d["primeira_consulta"] = {11: primeira_acao}, {11: primeira_consulta} if primeira_consulta else {}
+    pac, rel = _monta_com({}, d)
+    return pac["ras_dtiinval"], {o[3] for o in rel.avisos} & AVISOS_ADMISSAO
+
+
+def test_admissao_e_a_primeira_consulta_quando_ela_e_o_primeiro_atendimento():
+    assert _admissao_com(20250301, 20250301) == ("20250301", set())
+
+
+def test_admissao_nunca_fica_depois_de_um_atendimento_anterior_a_consulta():
+    assert _admissao_com(20240101, 20250301) == ("20240101", {"ADMISSAO_ANTES_DA_CONSULTA"})
+
+
+def test_admissao_com_consulta_so_depois_da_competencia():
+    grupo = [acao_base(1, origem="COL", data_aaaammdd=20261008)]
+    assert _admissao_com(20261008, 20261105, grupo) == ("20261008", {"ADMISSAO_ANTES_DA_CONSULTA"})
+
+
+def test_sem_consulta_admissao_pela_primeira_acao_com_aviso():
+    d = dados_base(acoes=[acao_base(1, origem="COL", data_aaaammdd=20261008)])
+    d["primeira_acao"], d["primeira_consulta"] = {11: 20260902}, {}
+    pac, rel = _monta_com({}, d)
+    assert pac["ras_dtiinval"] == "20260902" and "ADMISSAO_SEM_CONSULTA" in {o[3] for o in rel.avisos}
+
+
+def test_sem_registro_de_droga_sai_nao():
+    pac, rel = _monta_com({}, dados_base())  # CID F200, sem marca no cadastro
+    assert pac["ras_usu_droga"] == "N" and pac["ras_usu_tipo_droga"].strip() == "" and not rel.tem_erros
+
+
+def _com_alta():
+    d = dados_base()
+    d["desfechos"] = {11: [dict(id_tecnico=5, alta=1, encaminhado_caps=0, data_aaaammdd=20261020)]}
+    return d
+
+
+def test_destino_pelas_condutas_quando_configurado():
+    pac, _ = _monta_com({}, _com_alta())
+    assert (pac["ras_dest_paciente"], pac["ras_motsaida"], pac["ras_dtobitoalta"]) == ("03", "18", "20261020")
+
+
+def test_destino_padrao_permanencia_ignora_condutas():
+    pac, rel = _monta_com({"destino_pelas_condutas": False}, _com_alta())
+    assert (pac["ras_dest_paciente"], pac["ras_motsaida"], pac["ras_dtobitoalta"].strip()) == ("00", "21", "")
+    assert not rel.tem_erros
+
+
+def test_obito_do_cadastro_continua_automatico():
+    d = dados_base(pacientes={11: paciente_base(faleceu=1, data_obito=dt.date(2026, 10, 30))})
+    pac, _ = _monta_com({"destino_pelas_condutas": False}, d)
+    assert (pac["ras_dest_paciente"], pac["ras_motsaida"], pac["ras_dtobitoalta"]) == ("04", "41", "20261030")
 
 
 def historico(*cids):
@@ -161,7 +228,7 @@ def monta(dados, layout=None):
 def test_remessa_valida_tem_tamanhos_e_controle_corretos():
     linhas, contagem, rel, layout = monta(dados_base())
     assert not rel.tem_erros
-    assert [len(l) for l in linhas] == [159, 409, 112]
+    assert [len(linha) for linha in linhas] == [159, 409, 112]
     cab = interpreta_linha(layout["01"], linhas[0])
     pac = interpreta_linha(layout["15"], linhas[1])
     acao = interpreta_linha(layout["16"], linhas[2])
@@ -271,6 +338,15 @@ def codigos_erro(rel):
 def test_erros_de_paciente(ajuste, codigo):
     _, _, rel, _ = monta(dados_base(pacientes={11: paciente_base(**ajuste)}))
     assert codigo in codigos_erro(rel)
+
+
+def test_municipio_sem_dv_e_carater_pela_configuracao():
+    cfg = {**CFG, "raas": {**CFG["raas"], "municipio_sem_dv": True, "carater_padrao": "01"}}
+    rel = Relatorio()
+    layout = carrega_layout("raas", {"15": {"campos": {"ras_autorizacao": {"obrigatorio": False}}}})
+    linhas, _ = gerador.monta_remessa(dados_base(), cfg, "202610", SIGTAP, layout, rel, dt.date(2026, 11, 9))
+    pac = interpreta_linha(layout["15"], linhas[1])
+    assert pac["ras_munpcnte"] == "221100 " and pac["ras_carate"] == "01" and not rel.tem_erros
 
 
 def test_cpf_valido_dispensa_cns_invalido():
