@@ -6,12 +6,12 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 
 | Frente | Situação | Próximo passo |
 |---|---|---|
-| Código | Organizado em pacote (`src/pec_bpa_raas/`), 375 testes passando, inclusive os 32 de banco no banco simulado; cobertura de 85% | Juntar à `main` pelo pull request (linha GitHub) |
+| Código | Organizado em pacote (`src/pec_bpa_raas/`), 375 testes passando, inclusive os 32 de banco no banco simulado; cobertura de 85% | Mudanças novas por ramo e pull request, com a CI passando |
 | PEC real | Sem acesso: as consultas só rodaram no banco simulado | Pedir à TI da FMS um usuário somente leitura e seguir [verificar_banco_real.md](operacao/verificar_banco_real.md); o primeiro item é `co_dim_procedimento_avaliado` |
 | BPA-Mag | O BPA de teste de 11/2026 entra na base, mas a exportação sai só com o cabeçalho | Importar o kit do SIA 202611a no BPA-Mag, rodar a consistência e trazer o relatório |
 | RAAS3 | Formato aceito em 16/11; o arquivo atual (admissões corrigidas em 27/11) ainda não foi importado | Importar o AA de 10/2026. **Antes de exportar para a FMS, tirar da base do RAAS3 os 7 pacientes fictícios** |
 | FMS | Respostas pendentes | Levar as perguntas de [pendencias_fms.md](pendencias_fms.md) |
-| GitHub | Trabalho de 11/11 a 01/12 enviado em 01/12/2026 no ramo `refatoracao/organizacao-do-projeto`, em dois commits (estado de 27/11 e reorganização), com pull request para a `main` | Juntar à `main` quando a CI passar, mantendo os dois commits (sem "squash") |
+| GitHub | `main` em dia desde 01/12/2026: estado de 27/11 e reorganização juntados pelo pull request #1, com a CI verde | Levar o README novo à `main` por pull request |
 
 ### Ambiente desta máquina
 
@@ -32,6 +32,7 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 - Documentação revista: o `CLAUDE.md` virou só as regras de trabalho; decisões, situação, requisitos e arquitetura ganharam documentos próprios em `docs/`.
 - Os arquivos de teste de `saida/caps_ad/` (o `AA378803.OUT` de 10/2026 e o `PA378803.NOV` de 11/2026) não estavam no backup de 27/11. Para gerar de novo, use o cenário de importação de [banco_simulado.md](operacao/banco_simulado.md#cenário-para-testar-a-importação-no-bpa-mag-e-no-raas3).
 - Commit e envio a pedido do responsável, no ramo `refatoracao/organizacao-do-projeto`, com pull request para a `main` ([fluxo](../CONTRIBUTING.md#fluxo-de-trabalho)). Primeiro commit: o estado de 27/11, tirado do backup, com os protótipos de tela; a única mudança foi a marca `lgpd: ficticio` nas 4 linhas com o CPF de exemplo de `tests/test_glosas.py`. Esse estado passa nos próprios testes (282 aprovados, 49 pulados por falta de banco e de arquivos reais). Segundo commit: a reorganização. Os dois passaram pelo gancho de segurança, e um cruzamento de uso único dos nomes dos arquivos reais com tudo o que foi enviado só achou rótulos de relatório e nomes de instituição, nenhum nome de pessoa. Commits sem coautoria do assistente (D06).
+- O responsável juntou o pull request #1 à `main` com commit de merge, que preserva os dois commits; a CI passou no Linux (358 testes com banco) e no Windows (326 sem banco). Depois, README reescrito no ramo `docs/melhora-readme`: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação por público.
 
 ### 27/11/2026
 
