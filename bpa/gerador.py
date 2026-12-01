@@ -2,7 +2,9 @@
 import collections
 
 from bpa import regras
+from core.complementos import falta_no_pec
 from core.controle import controle_bpa
+from core.glosas import Correcoes
 from core.layout import monta_linha
 from core.producao import (agrupa_por_pessoa, aponta_duplicados, cep_do_paciente, codigo_municipio, confere_cid,
                            confere_quantidade, confere_sexo_idade, identifica, reg_acao)
@@ -107,17 +109,32 @@ def _paginas(itens, limite, rel, registro):
         yield folha, seq, item
 
 
-def linhas_consolidado(consolidado, cfg, competencia, layout, rel):
+def _consolidado_corrigido(consolidado, cfg, competencia, sigtap, rel, correcoes):
+    """Aplica as correções linha a linha e junta de novo as que ficaram iguais em CBO, procedimento e idade."""
+    limite = regras.LINHAS_POR_FOLHA[regras.CONSOLIDADO]
+    juntas = collections.Counter()
+    for folha, seq, (cbo, codigo, idade) in _paginas(sorted(consolidado), limite, rel, "bpa_c"):
+        valores = {"prd_cnes": cfg["cnes"], "prd_cmp": competencia, "prd_cbo": cbo, "prd_flh": str(folha), "prd_seq": str(seq),
+                   "prd_pa": codigo, "prd_idade": str(idade), "prd_qt": str(consolidado[(cbo, codigo, idade)]),
+                   "prd_org": cfg["bpa"]["org"]}
+        v = correcoes.aplica(f"bpac:{cbo}:{codigo}:{idade}", valores, f"bpa_c:{folha:03d}:{seq:02d}", rel, sigtap, tipo="BPA-C")
+        quantidade = str(v["prd_qt"])
+        resto = (v["prd_cbo"], v["prd_pa"], str(v["prd_idade"]).zfill(3), v["prd_org"], v["prd_cnes"], v["prd_cmp"])
+        juntas[resto] += int(quantidade) if quantidade.isdigit() else 0
+    return juntas
+
+
+def linhas_consolidado(consolidado, cfg, competencia, layout, rel, correcoes=None, sigtap=None):
     linhas, folhas, somas = [], set(), []
     limite = regras.LINHAS_POR_FOLHA[regras.CONSOLIDADO]
-    for folha, seq, (cbo, codigo, idade) in _paginas(sorted(consolidado), limite, rel, "bpa_c"):
-        quantidade = consolidado[(cbo, codigo, idade)]
-        reg = f"bpa_c:{folha:03d}:{seq:02d}"
-        valores = {"prd_cnes": cfg["cnes"], "prd_cmp": competencia, "prd_cbo": cbo, "prd_flh": str(folha), "prd_seq": str(seq),
-                   "prd_pa": codigo, "prd_idade": str(idade), "prd_qt": str(quantidade), "prd_org": cfg["bpa"]["org"]}
-        linhas.append(monta_linha(layout["02"], valores, reg, rel))
+    juntas = _consolidado_corrigido(consolidado, cfg, competencia, sigtap, rel, correcoes or Correcoes())
+    for folha, seq, chave in _paginas(sorted(juntas), limite, rel, "bpa_c"):
+        cbo, codigo, idade, org, cnes, cmp = chave
+        valores = {"prd_cnes": cnes, "prd_cmp": cmp, "prd_cbo": cbo, "prd_flh": str(folha), "prd_seq": str(seq),
+                   "prd_pa": codigo, "prd_idade": idade, "prd_qt": str(juntas[chave]), "prd_org": org}
+        linhas.append(monta_linha(layout["02"], valores, f"bpa_c:{folha:03d}:{seq:02d}", rel))
         folhas.add(folha)
-        somas.append((codigo, quantidade))
+        somas.append((codigo, juntas[chave]))
     return linhas, folhas, somas
 
 
@@ -210,8 +227,11 @@ def valores_individual(acao, grupo, folha, seq, co_cidadao, dados, sigtap, cfg, 
     }
 
 
-def linhas_individual(acoes, dados, sigtap, cfg, competencia, layout, rel):
-    """A folha do BPA-I é por profissional e CBO, com numeração própria."""
+def linhas_individual(acoes, dados, sigtap, cfg, competencia, layout, rel, correcoes):
+    """A folha do BPA-I é por profissional e CBO, com numeração própria.
+
+    Cada folha de cada profissional conta no total do cabeçalho, como faz o BPA-Mag 05.00.
+    """
     grupos = agrupa_por_pessoa(acoes, dados["pacientes"], rel, campo="prd_cnspac")
     aponta_duplicados(grupos, rel, "prd_cnspac", "prd_cpf_pcnte")
     por_id = {}
@@ -221,7 +241,9 @@ def linhas_individual(acoes, dados, sigtap, cfg, competencia, layout, rel):
             por_id[reg_acao(acao)] = (acao, co_cidadao, grupo)
     por_profissional = collections.defaultdict(list)
     for acao, _, _ in por_id.values():
-        por_profissional[(so_digitos(acao["cns_profissional"]), (acao["cbo"] or "").strip())].append(acao)
+        chave = f"bpai:{reg_acao(acao)}"  # a folha é do profissional e CBO já corrigidos
+        por_profissional[(correcoes.valor(chave, "prd_cnsmed", so_digitos(acao["cns_profissional"])),
+                          correcoes.valor(chave, "prd_cbo", (acao["cbo"] or "").strip()))].append(acao)
     linhas, folhas, somas = [], set(), []
     limite = regras.LINHAS_POR_FOLHA[regras.INDIVIDUALIZADO]
     for chave in sorted(por_profissional):
@@ -229,9 +251,13 @@ def linhas_individual(acoes, dados, sigtap, cfg, competencia, layout, rel):
         for folha, seq, acao in _paginas(ordenadas, limite, rel, "bpa_i"):
             _, co_cidadao, grupo = por_id[reg_acao(acao)]
             valores = valores_individual(acao, grupo, folha, seq, co_cidadao, dados, sigtap, cfg, competencia, rel)
+            valores = correcoes.aplica(f"bpai:{reg_acao(acao)}", valores, reg_acao(acao), rel, sigtap,
+                                       tambem=(f"paciente:{co_cidadao}",), tipo="BPA-I", co_cidadao=co_cidadao,
+                                       pec_sem_documento=falta_no_pec(grupo["paciente"]))
             linhas.append(monta_linha(layout["03"], valores, reg_acao(acao), rel))
-            folhas.add(folha)
-            somas.append((valores["prd_pa"], 1))
+            folhas.add((chave, folha))
+            quantidade = str(valores["prd_qt"])
+            somas.append((valores["prd_pa"], int(quantidade) if quantidade.isdigit() else 0))
     return linhas, folhas, somas
 
 
@@ -242,12 +268,15 @@ def _cabecalho(linhas_dados, folhas, controle, cfg, competencia):
             "cbc_dst_in": cfg["destino_indicador"], "cbc_versao": cfg["bpa"]["versao_sistema"]}
 
 
-def monta_remessa(dados, cfg, competencia, sigtap, layout, rel):
+def monta_remessa(dados, cfg, competencia, sigtap, layout, rel, correcoes=None):
     """Devolve (linhas com CR+LF, contagens). Problemas ficam em `rel`."""
     competencia = str(competencia)
+    correcoes = correcoes or Correcoes()
     consolidado, individuais, contagem = classifica(dados, sigtap, cfg["bpa"], rel)
-    linhas_c, folhas_c, somas_c = linhas_consolidado(consolidado, cfg, competencia, layout, rel)
-    linhas_i, folhas_i, somas_i = linhas_individual(individuais, dados, sigtap, cfg, competencia, layout, rel)
+    linhas_c, folhas_c, somas_c = linhas_consolidado(consolidado, cfg, competencia, layout, rel, correcoes, sigtap)
+    linhas_i, folhas_i, somas_i = linhas_individual(individuais, dados, sigtap, cfg, competencia, layout, rel, correcoes)
+    correcoes.confere_todas(rel, "bpac:")
+    correcoes.confere_todas(rel, "bpai:")
     corpo = linhas_c + linhas_i
     controle = controle_bpa(somas_c + somas_i)
     cabecalho = monta_linha(layout["01"], _cabecalho(len(corpo), len(folhas_c) + len(folhas_i), controle, cfg, competencia),

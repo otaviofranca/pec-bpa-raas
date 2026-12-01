@@ -1,5 +1,5 @@
 -- titulo: CID-10 registrados nos atendimentos individuais da competência
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_atd_ind_problemas, tb_dim_cid, tb_dim_unidade_saude
 -- parametros: cnes (texto), inicio e fim (inteiros AAAAMMDD)
 -- observacao: consulta separada das ações para evitar fan-out (armadilhas.md, item 2).

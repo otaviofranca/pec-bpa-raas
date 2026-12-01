@@ -1,5 +1,5 @@
 -- titulo: Ações da competência vindas da Ficha de Procedimentos
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_proced_atend_proced, tb_dim_procedimento, tb_dim_unidade_saude, tb_dim_cbo,
 --          tb_dim_profissional, tb_dim_equipe, tb_dim_local_atendimento
 -- parametros: cnes (texto), inicio e fim (inteiros AAAAMMDD)

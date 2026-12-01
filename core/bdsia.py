@@ -37,6 +37,19 @@ def versao_da_competencia(versoes, competencia):
     return max((v for v in versoes if v[:6] == str(competencia)), default=None)
 
 
+def informativa(valor, competencia, rel, atualizar=atualiza):
+    """Para o RELEXP.PRN do BPA, que só informa a versão: sem ela, fica em branco e nada é bloqueado."""
+    if valor != AUTOMATICO:
+        return valor or ""
+    versoes, atualizada = atualizar()
+    if not atualizada:
+        rel.aviso("relexp", "versao_banco", "BDSIA_LISTA_ANTIGA")
+    versao = versao_da_competencia(versoes, competencia)
+    if versao is None:
+        rel.aviso("relexp", "versao_banco", "BDSIA_SEM_VERSAO")
+    return versao or ""
+
+
 def resolve(valor, competencia, rel, atualizar=atualiza):
     """Com `auto` na configuração, busca a versão; qualquer outro valor é usado como está."""
     if valor != AUTOMATICO:

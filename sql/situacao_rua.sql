@@ -1,5 +1,5 @@
 -- titulo: Registro de situação de rua mais recente do cidadão no prontuário
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_situacao_rua
 -- parametros: ids_cidadao (lista de bigint)
 SELECT DISTINCT ON (s.co_cidadao)

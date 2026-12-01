@@ -25,6 +25,7 @@ MENSAGENS = {
     "QUANTIDADE_ACIMA_DO_MAXIMO": "Quantidade no mês acima do máximo do SIGTAP: o excedente pode ser glosado",
     "BDSIA_LISTA_ANTIGA": "Sem acesso ao DATASUS: usada a última lista salva do BDSIA",
     "BDSIA_INDISPONIVEL": "BDSIA desta competência não publicado pelo DATASUS",
+    "BDSIA_SEM_VERSAO": "BDSIA da competência não encontrado: a versão do banco sai em branco no RELEXP.PRN",
     "PROCEDIMENTO_NAO_SIGTAP": "Código não é SIGTAP: ação não entra no arquivo",
     "PROCEDIMENTO_FORA_DA_LISTA": "Procedimento fora da lista da unidade: ação não entra no arquivo",
     "PROCEDIMENTO_FORA_DA_TABELA": "Procedimento não consta no SIGTAP da competência: ação não entra no arquivo",
@@ -46,12 +47,19 @@ MENSAGENS = {
     "IDADE_OBRIGATORIA": "Procedimento exige idade no BPA-C, mas não há paciente com nascimento",
     "FOLHA_EXCEDIDA": "Limite de 999 folhas excedido",
     "CID_AUSENTE": "Sem CID para o atendimento",
+    "ADMISSAO_SEM_CONSULTA": "Sem atendimento individual no histórico: admissão pela primeira ação do paciente na unidade",
+    "ADMISSAO_ANTES_DA_CONSULTA": "Há atendimento antes da primeira consulta: admissão pela data desse atendimento",
     "CID_DO_HISTORICO": "Sem CID no mês: usado o mais recente do paciente na unidade",
     "DOCUMENTO_DIGITADO": "CNS ou CPF digitado na janela, pois o PEC está sem os dois",
     "CID_OBRIGATORIO": "Procedimento exige CID e não há CID para o atendimento",
     "SERVICO_INDEFINIDO": "Procedimento exige serviço/classificação e não foi possível definir",
     "INSTRUMENTO_INVALIDO": "Instrumento configurado deve ser C ou I",
     "ATIVIDADE_SEM_PARTICIPANTE": "Atividade sem participantes identificados não entra no BPA-I: registrar os participantes no PEC",
+    "CORRECAO_APLICADA": "Correção de glosa aplicada neste registro",
+    "CORRECAO_DESATUALIZADA": "O PEC mudou depois da correção: abra a glosa, confira e salve de novo ou remova",
+    "CORRECAO_NAO_APLICADA": "Há correção de glosa para um registro que não está na produção: abra a glosa e remova ou refaça",
+    "DOIS_DOCUMENTOS": "Preencha CPF ou cartão SUS, nunca os dois",
+    "DROGA_INCOERENTE": "Usuário de drogas Sim exige ao menos um tipo; Não exige nenhum",
 }
 
 _POSSIVEL_DOCUMENTO = re.compile(r"\d{11,}")
@@ -72,6 +80,10 @@ class Relatorio:
 
     def aviso(self, registro, campo, codigo):
         self._registra("AVISO", registro, campo, codigo)
+
+    def descarta(self, condicao):
+        """Tira ocorrências superadas por uma correção; `condicao` recebe (nível, registro, campo, código)."""
+        self.ocorrencias = [o for o in self.ocorrencias if not condicao(o)]
 
     @property
     def erros(self):

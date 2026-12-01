@@ -1,5 +1,5 @@
 -- titulo: Vínculo mais recente do cidadão com equipe, para a cobertura de ESF da RAAS
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_cidadao_vinculacao_equipe, tb_equipe, tb_tipo_equipe
 -- parametros: ids_cidadao (lista de bigint)
 SELECT DISTINCT ON (v.co_cidadao)

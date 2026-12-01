@@ -1,5 +1,19 @@
 # Inventário do `esus-mapeamento-sql`
 
+## Atualização de 27/11/2026: mapa do PEC 5.6.1
+
+A cópia local passou do commit `aecae29` para `a0a6fb0` (10/11/2026), que mapeia o **PEC 5.6.1**. A versão anterior, da 5.5.28, está na marca `v1.0.0`.
+
+- Os 103 pares tabela.coluna usados em `sql/` (26 tabelas) existem nas duas versões, com o mesmo tipo, obrigatoriedade e descrição.
+- No banco simulado, só deixa de existir `tb_fat_cad_individual.st_proc_operacionais`, que não é usada.
+- `tb_acomp_cidadaos_vinculados` passou a `tb_ods_cidadaos_vinculados`; o sistema não a usa.
+- Novas: `tb_fat_problema_condicao` (problemas e CID unificados, com cidadão que pode vir nulo) e os data marts `tb_mrt_*`. Não usados; avaliar depois.
+- A 5.6 permite retificar e remover procedimentos no prontuário, o que ajuda a corrigir glosas na origem.
+- O repositório é voltado à Atenção Primária: nada sobre CAPS, BPA ou RAAS. O autor informa que comparou a estrutura (não os dados) com uma instalação em produção.
+- A dúvida sobre o procedimento do atendimento individual ficou mais forte: ver `verificar_banco_real.md`.
+
+O texto abaixo é o inventário original, feito sobre a 5.5.28.
+
 Repositório em `esus-mapeamento-sql/`, commit `aecae29` (2026-10-20). Mapeia o **PEC 5.5.28**: 1.180 tabelas e 6 visões materializadas em `schema/schema.json`, 41 consultas em `sql/` e armadilhas em `docs/armadilhas.md`.
 
 **Tudo abaixo vem do mapa, não do banco do CAPS.** Cada tabela e coluna ainda precisa ser confirmada com `tools/inspeciona_banco.py`, inclusive a versão instalada.
@@ -72,7 +86,7 @@ Não há tabela nem consulta com CAPS, psicossocial, RAAS ou BPA no nome. As con
 
 ## (c) Desatualizado ou duvidoso
 
-- **Versão:** o mapa é do 5.5.28; a versão do CAPS é desconhecida.
+- **Versão:** o mapa atual é do 5.6.1 (este inventário foi feito no 5.5.28); a versão do CAPS é desconhecida.
 - **`tb_dim_procedimento.co_proced`** é texto até 100 e aceita código não SIGTAP (armadilha 6). Exigir 10 dígitos; candidatos para conversão: `rl_proced_cds_proced` e `tb_proced`.
 - **Carga do DW:** dimensões com `st_registro_valido` NULL viram válidas à noite (armadilha 3). Só fechar competência após a carga.
 - **Fatos ainda não avaliados:** `tb_fat_procedimento`, `tb_fat_complementar`, `tb_fat_atendimento_domiciliar`. Etapa 1 define as fontes e a deduplicação entre fichas.

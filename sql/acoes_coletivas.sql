@@ -1,5 +1,5 @@
 -- titulo: Ações da competência vindas de Atividade Coletiva, uma linha por participante
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_atvdd_coletiva_part, tb_fat_atividade_coletiva, tb_dim_procedimento,
 --          tb_dim_unidade_saude, tb_dim_cbo, tb_dim_profissional, tb_dim_equipe
 -- parametros: cnes (texto), inicio e fim (inteiros AAAAMMDD)

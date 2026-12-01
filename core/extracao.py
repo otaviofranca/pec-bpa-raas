@@ -47,6 +47,7 @@ def extrai(conn, cnes, competencia):
         "cids_historico": _cids_historico(conn, historico, pacientes),
         "desfechos": desfechos,
         "primeira_acao": {l["id_fat_cidadao"]: l["data_aaaammdd"] for l in primeira},
+        "primeira_consulta": {l["id_fat_cidadao"]: l["consulta_aaaammdd"] for l in primeira if l["consulta_aaaammdd"]},
         "cadastros": _por_chave(consulta(conn, "cadastro_individual_recente", por_cidadao), "co_cidadao"),
         "situacao_rua": _por_chave(consulta(conn, "situacao_rua", por_cidadao), "co_cidadao"),
         "condicoes": _por_chave(consulta(conn, "condicoes_saude", por_cidadao), "co_cidadao"),

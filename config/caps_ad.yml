@@ -1,12 +1,16 @@
 # CAPS AD II de Teresina. Dados da ficha do CNES de 09/11/2026.
 unidade: caps_ad
+nome_exibicao: "CAPS AD II"  # Nome mostrado na tela do sistema.
+nome_estabelecimento: "CAPS AD II DR CLIDENOR"  # Quadro "Nome do estabelecimento" das fichas.
+municipio_nome: "TERESINA"  # Mostrado na ficha quando o paciente mora no município da unidade.
 cnes: "3788032"
 uf_ibge: "22"
-orgao_responsavel: "CAPS ALCOOL E DROGA"  # Nome fantasia do CNES passa de 30 caracteres; usado o subtipo.
+# Órgão e destino iguais aos das remessas reais de 10/2026 do BPA-Mag 05.00 e do RAAS 02.35.
+orgao_responsavel: "CENTRO DE ATENCAO PSICOSSOCIAL"
 sigla: "CAPSAD"
 cnpj: "05522917001737"
-destino_nome: "SECRETARIA ESTADUAL DO PIAUI"  # Informado pelo responsável.
-destino_indicador: "E"
+destino_nome: "FUNDACAO MUNICIPAL DE SAUDE"
+destino_indicador: "M"
 sigtap_automatico: true  # A cada execução, baixa a tabela SIGTAP da competência se houver versão nova.
 conferir_cnes: true  # Confere profissional, CBO e serviço com a última base salva; só gera avisos.
 municipio_ibge: "221100"  # Teresina, usado por tools/atualiza_cnes.py para localizar a unidade.
@@ -39,6 +43,7 @@ procedimentos_permitidos:
 
 bpa:
   versao_sistema: "05.00"
+  versao_bdsia: "auto"  # Só aparece no RELEXP.PRN: última revisão publicada para a competência.
   org: "EXT"  # Pendente de confirmação da FMS.
   instrumento_quando_ambos: "I"
   # Aceitam BPA-C e BPA-I no SIGTAP; a lista do serviço usa BPA-C.
@@ -63,11 +68,25 @@ raas:
   local_atividade_coletiva: "C"
   siglas_equipe_esf: ["ESF"]  # Confirmar em tb_tipo_equipe no banco real.
   nacionalidade_padrao: "010"  # Brasileira para todos: decisão do responsável.
+  # Destino: permanência (00) por padrão, decisão do responsável. Só o óbito do cadastro do PEC muda o destino;
+  # as condutas "alta do episódio" e "encaminhamento a CAPS" da ficha de atendimento não são usadas.
+  destino_pelas_condutas: false
+  carater_padrao: "01"  # Eletivo, como gravam o RAAS 02.35 e o RAAS3 03.00. O PEC não registra.
+  municipio_sem_dv: true  # 6 dígitos + espaço, como gravam o RAAS 02.35 e o RAAS3 03.00 (o layout aceita).
 
+# Cabeçalhos como os programas oficiais gravam (o PDF descreve brancos que eles não escrevem):
+# BPA-Mag 05.00 e de 2020/2021 com 128 posições; RAAS 02.35 e RAAS3 03.00 com 146.
 layout_overrides:
+  bpa:
+    "01":
+      campos:
+        cbc_versao: {fim: 126}
+        cbc_fim: {ini: 127, fim: 128}
   raas:
     "01":
-      tamanho_total: 159  # Segue o PDF atual; só o teste de importação no RAAS3 decide.
+      tamanho_total: 146
+      campos:
+        cbc_bdversao: {maiusculas: true}  # O RAAS3 03.00 grava a revisão do BDSIA em maiúscula.
     "15":
       campos:
         # CAPS não emite autorização. Só as ações com atributo 036 no SIGTAP continuam bloqueando.

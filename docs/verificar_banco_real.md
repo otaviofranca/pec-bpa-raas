@@ -11,9 +11,43 @@ O banco atual é **simulado**. Ele prova que as consultas funcionam com o esquem
 
 **Nunca** rode `tools/popula_banco_ficticio.py` no banco real. Ele recusa bancos sem o marcador do ambiente simulado.
 
+## Conferir primeiro: o procedimento do atendimento individual
+
+**Não gere produção real antes deste item.** Se ele estiver errado, o arquivo sai com procedimentos que não foram feitos, ou sem os que foram.
+
+`sql/acoes_fai.sql` trata cada linha de `tb_fat_atd_ind_procedimentos.co_dim_procedimento_avaliado` como um procedimento realizado. O mapa (`esus-mapeamento-sql`, PEC 5.5.28) deixa dúvida:
+
+- a coluna é descrita como "Código SIGTAP do procedimento avaliado" (há também `co_dim_procedimento_solicitado`);
+- a própria tabela, e os resumos `ds_filtro_proced_avaliados` do atendimento, falam em **resultados de exames registrados**;
+- nas consultas do mapa 5.6.1, um procedimento executado (aferição de pressão, `0301100039`) é procurado na **ficha de procedimentos**, e o campo "avaliado" é usado para exames (testes rápidos, hemoglobina glicada);
+- a consulta `modelagem_dw/06`, que serviu de base, é uma demonstração de junção cujo exemplo é um exame;
+- há uma tabela própria de exames, `tb_fat_atd_ind_exames`.
+
+O banco simulado grava o procedimento realizado nessa coluna, então os testes passam de qualquer forma: eles **não** respondem a pergunta.
+
+Como conferir:
+
+- [ ] Escolha um mês fechado e um dia em que a equipe saiba o que fez (por exemplo, uma consulta com procedimento registrado e uma com apenas pedido ou resultado de exame).
+- [ ] Rode `python tools/diagnostico_procedimentos.py --unidade caps_ad --competencia AAAAMM`. A saída tem só códigos e contagens.
+- [ ] Procedimentos do CAPS (`03.01.08.…`) aparecem em **consulta: avaliado**? Ou só na **ficha de procedimentos**?
+- [ ] Códigos de exame (grupo `02`) aparecem em **consulta: avaliado**? Se sim, a coluna guarda resultado de exame.
+- [ ] A coluna **também na ficha** é maior que zero? A mesma ação está nas duas fontes e seria contada duas vezes.
+- [ ] Compare as quantidades com o que a equipe registrou no PEC naquele dia.
+
+O que fazer com a resposta:
+
+| Resultado | Ajuste |
+|---|---|
+| Os procedimentos realizados estão em "avaliado", sem exames misturados e sem repetição | Nenhum |
+| Estão só na ficha de procedimentos; "avaliado" traz exames | Retirar `acoes_fai` da produção |
+| Estão nas duas fontes | Contar uma só (definir qual) |
+| Estão em outro lugar | Mapear a tabela correta antes de usar o sistema |
+
+Em unidade sem `procedimentos_permitidos` na configuração, nada filtra esses códigos: exames poderiam entrar no BPA.
+
 ## Estrutura
 
-- [ ] Versão do PEC instalada. O mapa é da 5.5.28.
+- [ ] Versão do PEC instalada. O mapa em `esus-mapeamento-sql/` é da 5.6.1; o da 5.5.28 está na marca `v1.0.0` do mesmo repositório. As colunas usadas em `sql/` são iguais nas duas.
 - [ ] As 26 tabelas e as colunas usadas em `sql/` existem, com os mesmos tipos.
 - [ ] Versão do PostgreSQL. O PEC pode rodar em 9.6: confirmar que as consultas executam.
 

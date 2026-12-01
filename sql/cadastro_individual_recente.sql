@@ -1,5 +1,5 @@
 -- titulo: Situação de rua e uso de álcool/drogas na ficha de cadastro individual mais recente
--- status: SIMULADO, colunas do mapa PEC 5.5.28, não confirmadas no banco real
+-- status: SIMULADO, colunas do mapa PEC 5.6.1 (iguais na 5.5.28), não confirmadas no banco real
 -- tabelas: tb_fat_cad_individual, tb_fat_cidadao_pec
 -- parametros: ids_cidadao (lista de bigint, co_cidadao vindo da consulta pacientes)
 -- base: armadilhas.md, item 5: escolher a ficha mais recente ANTES de descartar a inativa
