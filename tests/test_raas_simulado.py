@@ -4,10 +4,10 @@ import datetime as dt
 import pytest
 
 import popula_banco_ficticio as pop
-from core.banco import ErroBanco, conecta_somente_leitura
-from core.config import carrega_config
-from core.layout import carrega_layout, interpreta_linha
-from raas.__main__ import executa
+from pec_bpa_raas.core.banco import ErroBanco, conecta_somente_leitura
+from pec_bpa_raas.core.config import carrega_config
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.raas.__main__ import executa
 
 pytestmark = pytest.mark.banco
 
@@ -66,21 +66,23 @@ def test_unidade_sem_erros_gera_arquivo(conn, cfg, tmp_path):
     assert arquivo.name == "AA999998.OUT"
     bruto = arquivo.read_bytes()
     linhas = bruto.decode("ascii").split("\r\n")
-    assert linhas[-1] == "" and [len(l) + 2 for l in linhas[:-1]] == [159, 409, 112]
+    assert linhas[-1] == "" and [len(linha) + 2 for linha in linhas[:-1]] == [159, 409, 112]
     layout = carrega_layout("raas")
     pac = interpreta_linha(layout["15"], linhas[1] + "\r\n")
     assert pac["ras_usu_droga"] == "S" and pac["ras_usu_tipo_droga"].strip() == "A"
     assert pac["ras_dtiinval"] == "20261020"
     assert pac["ras_nascpcnte"] == "010" and pac["ras_autorizacao"].strip() == ""
     assert contagem["sigtap_competencia"] == "202610"
+    protocolo = (tmp_path / "AA999998_PROTOCOLO.OUT").read_bytes().decode("latin-1")
+    assert "ATENDIMENTOS EXPORTADOS : 1" in protocolo
 
 
 def resultado_paciente(conn, cfg, tmp_path, co_cidadao):
     """Monta a remessa da unidade com erros e devolve a linha 15 do cidadão."""
-    from core.relatorio import Relatorio
-    from core.sigtap import carrega_sigtap
-    from core.extracao import extrai
-    from raas.gerador import agrupa_por_pessoa, seleciona_acoes, valores_paciente
+    from pec_bpa_raas.core.extracao import extrai
+    from pec_bpa_raas.core.relatorio import Relatorio
+    from pec_bpa_raas.core.sigtap import carrega_sigtap
+    from pec_bpa_raas.raas.gerador import agrupa_por_pessoa, seleciona_acoes, valores_paciente
 
     sigtap, _ = carrega_sigtap(202610)
     dados = extrai(conn, cfg["cnes"], "202610")

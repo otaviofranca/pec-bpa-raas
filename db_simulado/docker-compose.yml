@@ -1,0 +1,21 @@
+# PostgreSQL de TESTE com esquema SIMULADO e dados 100% fictícios.
+# Não aponte este arquivo para o banco real do PEC.
+# Uso (na raiz do projeto): docker compose -f db_simulado/docker-compose.yml up -d
+# Instruções: docs/operacao/banco_simulado.md
+services:
+  pec-simulado:
+    image: postgres:16.4-alpine
+    container_name: pec_simulado
+    environment:
+      POSTGRES_DB: pec_simulado
+      POSTGRES_USER: simulado
+      POSTGRES_PASSWORD: simulado
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pec_simulado_dados:/var/lib/postgresql/data
+      # Os .sql desta pasta rodam na criação do banco (o próprio arquivo .yml é ignorado).
+      - .:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pec_simulado_dados:

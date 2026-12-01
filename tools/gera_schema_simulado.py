@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera db_simulado/01_schema.sql a partir do mapa do esus-mapeamento-sql.
 
-O esquema é SIMULADO: reproduz nomes e tipos do mapa (PEC 5.5.28), mas não foi
+O esquema é SIMULADO: reproduz nomes e tipos do mapa (PEC 5.6.1), mas não foi
 confirmado no banco real do CAPS. Só o necessário para os testes:
 - tabelas usadas pelas consultas de sql/ e suas tabelas de domínio;
 - NOT NULL mantido apenas na chave primária, para os dados fictícios não
@@ -33,7 +33,7 @@ TABELAS = [
 ]
 
 CABECALHO = """-- GERADO por tools/gera_schema_simulado.py. Não edite à mão.
--- ESQUEMA SIMULADO, inferido do esus-mapeamento-sql (PEC 5.5.28).
+-- ESQUEMA SIMULADO, inferido do esus-mapeamento-sql (PEC 5.6.1).
 -- NÃO confirmado no banco real do PEC. Contém apenas dados fictícios.
 
 -- Marcador exigido por tools/popula_banco_ficticio.py antes de gravar qualquer dado.

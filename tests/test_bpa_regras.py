@@ -3,10 +3,10 @@ import datetime as dt
 
 import pytest
 
-from bpa import gerador, regras
-from core.controle import controle_bpa
-from core.layout import carrega_layout, interpreta_linha
-from core.relatorio import Relatorio
+from pec_bpa_raas.bpa import gerador, regras
+from pec_bpa_raas.core.controle import controle_bpa
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
 from popula_banco_ficticio import cns_ficticio, cpf_ficticio
 
 CBOS = ["251510"]
@@ -118,7 +118,7 @@ def codigos(rel):
 def test_remessa_individual():
     linhas, contagem, rel, layout = monta(dados_base())
     assert not rel.tem_erros, rel.ocorrencias
-    assert [len(l) for l in linhas] == [132, 353]
+    assert [len(linha) for linha in linhas] == [132, 353]
     cab = interpreta_linha(layout["01"], linhas[0])
     i = interpreta_linha(layout["03"], linhas[1])
     assert cab["cbc_lin"] == "000002" and cab["cbc_flh"] == "000001"
@@ -134,7 +134,7 @@ def test_consolida_por_cbo_procedimento_e_idade():
     cfg = {**CFG, "bpa": {**CFG_BPA, "instrumento_quando_ambos": "C"}}
     linhas, contagem, rel, layout = monta(dados_base(acoes=acoes), cfg)
     assert not rel.tem_erros
-    c = [interpreta_linha(layout["02"], l) for l in linhas[1:]]
+    c = [interpreta_linha(layout["02"], linha) for linha in linhas[1:]]
     assert len(linhas) == 3 and {(x["prd_pa"], x["prd_qt"]) for x in c} == {("0000000055", "000001"), ("0301080178", "000002")}
     assert contagem["quantidade_c"] == 3
     assert all(x["prd_idade"] == "000" for x in c)
@@ -222,21 +222,28 @@ def test_folha_individual_por_profissional_e_limite():
     outro = cns_ficticio(200)
     acoes = [acao_base(n) for n in range(100)] + [acao_base(200, cns_profissional=outro)]
     linhas, _, _, layout = monta(dados_base(acoes=acoes))
-    registros = [interpreta_linha(layout["03"], l) for l in linhas[1:]]
+    registros = [interpreta_linha(layout["03"], linha) for linha in linhas[1:]]
     pares = {(r["prd_cnsmed"], r["prd_flh"], r["prd_seq"]) for r in registros}
     assert len(pares) == 101
     assert (cns_ficticio(100), "002", "01") in pares and (outro, "001", "01") in pares
-    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000002"
+    # Duas folhas do primeiro profissional e uma do segundo, como conta o BPA-Mag 05.00.
+    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000003"
 
 
 def test_c_e_i_no_mesmo_arquivo_com_02_antes():
     d = dados_base(acoes=[acao_base(1)], atividades=[atividade_base()])
     linhas, _, rel, layout = monta(d)
     assert not rel.tem_erros
-    assert [l[:2] for l in linhas] == ["01", "02", "03"]
+    assert [linha[:2] for linha in linhas] == ["01", "02", "03"]
     cab = interpreta_linha(layout["01"], linhas[0])
     assert cab["cbc_lin"] == "000003" and cab["cbc_flh"] == "000002"
     assert int(cab["cbc_smt_vrf"]) == controle_bpa([("0301080259", 1), ("0301080232", 1)])
+
+
+def test_folhas_do_bpa_i_contam_por_profissional():
+    d = dados_base(acoes=[acao_base(1), acao_base(2, cns_profissional=cns_ficticio(200))])
+    linhas, _, rel, layout = monta(d)
+    assert interpreta_linha(layout["01"], linhas[0])["cbc_flh"] == "000002" and not rel.tem_erros
 
 
 def test_cpf_quando_nao_ha_cns():

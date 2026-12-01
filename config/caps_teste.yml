@@ -41,8 +41,8 @@ raas:
 layout_overrides:
   raas:
     "01":
-      # Segue o PDF atual (159). Arquivos reais antigos têm 146, com CR+LF.
-      # Só o teste de importação no RAAS3 decide.
+      # Esta unidade de teste segue o PDF (159 posições). A unidade real (caps_ad.yml) usa 146,
+      # como gravam os programas oficiais (docs/decisoes.md, D10).
       tamanho_total: 159
     "15":
       campos:

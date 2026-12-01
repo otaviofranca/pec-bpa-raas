@@ -1,0 +1,495 @@
+# GERADO por tools/gera_specs.py. Não edite à mão.
+layout: bpa
+fonte: docs/especificacao/layout_bpa.md
+linhas:
+  '01':
+    campos:
+    - nome: cbc_codlinha
+      ini: 1
+      fim: 2
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+      fixo: '01'
+    - nome: cbc_hdr
+      ini: 3
+      fim: 7
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      fixo: '#BPA#'
+    - nome: cbc_mvm
+      ini: 8
+      fim: 13
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: cbc_lin
+      ini: 14
+      fim: 19
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: cbc_flh
+      ini: 20
+      fim: 25
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: cbc_smt_vrf
+      ini: 26
+      fim: 29
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: cbc_rsp
+      ini: 30
+      fim: 59
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_sgl
+      ini: 60
+      fim: 65
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_cgccpf
+      ini: 66
+      fim: 79
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: cbc_dst
+      ini: 80
+      fim: 119
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_dst_in
+      ini: 120
+      fim: 120
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - M
+      - E
+    - nome: cbc_versao
+      ini: 121
+      fim: 130
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: cbc_fim
+      ini: 131
+      fim: 132
+      obrigatorio: false
+      tipo: CRLF
+  '02':
+    campos:
+    - nome: prd_ident
+      ini: 1
+      fim: 2
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+      fixo: '02'
+    - nome: prd_cnes
+      ini: 3
+      fim: 9
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cmp
+      ini: 10
+      fim: 15
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cbo
+      ini: 16
+      fim: 21
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: prd_flh
+      ini: 22
+      fim: 24
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_seq
+      ini: 25
+      fim: 26
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_pa
+      ini: 27
+      fim: 36
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_idade
+      ini: 37
+      fim: 39
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_qt
+      ini: 40
+      fim: 45
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_org
+      ini: 46
+      fim: 48
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: &id001
+      - BPA
+      - PNI
+      - SIE
+      - SIB
+      - MIN
+      - PAC
+      - SCL
+      - EXT
+    - nome: prd_fim
+      ini: 49
+      fim: 50
+      obrigatorio: false
+      tipo: CRLF
+  '03':
+    campos:
+    - nome: prd_ident
+      ini: 1
+      fim: 2
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+      fixo: '03'
+    - nome: prd_cnes
+      ini: 3
+      fim: 9
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cmp
+      ini: 10
+      fim: 15
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cnsmed
+      ini: 16
+      fim: 30
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cbo
+      ini: 31
+      fim: 36
+      obrigatorio: true
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: prd_dtaten
+      ini: 37
+      fim: 44
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_flh
+      ini: 45
+      fim: 47
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_seq
+      ini: 48
+      fim: 49
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_pa
+      ini: 50
+      fim: 59
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_cnspac
+      ini: 60
+      fim: 74
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_sexo
+      ini: 75
+      fim: 75
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio:
+      - M
+      - F
+    - nome: prd_ibge
+      ini: 76
+      fim: 81
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cid
+      ini: 82
+      fim: 85
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: prd_idade
+      ini: 86
+      fim: 88
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_qt
+      ini: 89
+      fim: 94
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: zeros
+    - nome: prd_caten
+      ini: 95
+      fim: 96
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_naut
+      ini: 97
+      fim: 109
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_org
+      ini: 110
+      fim: 112
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id001
+    - nome: prd_nmpac
+      ini: 113
+      fim: 142
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: prd_dtnasc
+      ini: 143
+      fim: 150
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_raca
+      ini: 151
+      fim: 152
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+      dominio:
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+      - '99'
+    - nome: prd_etnia
+      ini: 153
+      fim: 156
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_nac
+      ini: 157
+      fim: 159
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_srv
+      ini: 160
+      fim: 162
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_clf
+      ini: 163
+      fim: 165
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_equipe_seq
+      ini: 166
+      fim: 173
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_equipe_area
+      ini: 174
+      fim: 177
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cnpj
+      ini: 178
+      fim: 191
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cep_pcnte
+      ini: 192
+      fim: 199
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_lograd_pcnte
+      ini: 200
+      fim: 202
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_end_pcnte
+      ini: 203
+      fim: 232
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: prd_compl_pcnte
+      ini: 233
+      fim: 242
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: prd_num_pcnte
+      ini: 243
+      fim: 247
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: SN
+    - nome: prd_bairro_pcnte
+      ini: 248
+      fim: 277
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      trunca: true
+    - nome: prd_ddtel_pcnte
+      ini: 278
+      fim: 288
+      obrigatorio: false
+      tipo: NUM
+      preenche: brancos_direita
+      vazio: brancos
+    - nome: prd_email_pcnte
+      ini: 289
+      fim: 328
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      maiusculas: false
+    - nome: prd_ine
+      ini: 329
+      fim: 338
+      obrigatorio: true
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_cpf_pcnte
+      ini: 339
+      fim: 349
+      obrigatorio: false
+      tipo: NUM
+      preenche: zeros_esquerda
+      vazio: brancos
+    - nome: prd_situacao_rua
+      ini: 350
+      fim: 350
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: &id002
+      - S
+      - N
+    - nome: prd_sem_cpf
+      ini: 351
+      fim: 351
+      obrigatorio: false
+      tipo: ALFA
+      preenche: brancos_direita
+      vazio: brancos
+      dominio: *id002
+    - nome: prd_fim
+      ini: 352
+      fim: 353
+      obrigatorio: false
+      tipo: CRLF

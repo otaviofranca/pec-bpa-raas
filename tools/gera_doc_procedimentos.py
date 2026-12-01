@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Gera docs/procedimentos_caps.md a partir de dados/sigtap/ (rodar após atualiza_sigtap.py)."""
-import json
-import pathlib
+"""Gera docs/especificacao/procedimentos_caps.md a partir de dados/sigtap/.
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
+Rodar depois de atualizar o SIGTAP (python -m pec_bpa_raas sigtap).
+Uso: python tools/gera_doc_procedimentos.py
+"""
+import json
+
+from pec_bpa_raas import caminhos
+
+DESTINO = caminhos.RAIZ / "docs" / "especificacao" / "procedimentos_caps.md"
 NOMES = {"01": "BPA-C", "02": "BPA-I", "09": "RAAS"}
 ATRIBUTOS = {"009": "exige CPF/CNS", "012": "exige idade no BPA-C", "021": "não exige CBO", "034": "não exige CPF/CNS",
              "036": "exige autorização", "038": "exige serviço", "048": "exige CID", "058": "CPF obrigatório"}
@@ -12,7 +17,7 @@ INTRO = """# Procedimentos de saúde mental e instrumento de envio
 
 Gerado por `tools/gera_doc_procedimentos.py` a partir do SIGTAP de {competencia}. Não edite à mão.
 
-Fonte oficial: FTP do DATASUS. Com `sigtap_automatico: true` na unidade, a tabela se atualiza a cada execução; sem isso, rode `tools/atualiza_sigtap.py` todo mês.
+Fonte oficial: FTP do DATASUS. Com `sigtap_automatico: true` na unidade, a tabela se atualiza a cada execução; sem isso, rode `python -m pec_bpa_raas sigtap` todo mês.
 
 ## Como o sistema decide
 
@@ -20,7 +25,7 @@ Tudo parte do que foi registrado no PEC. O profissional registra o procedimento,
 
 1. Lê as ações da competência no PEC, filtradas pelo CNES da unidade.
 2. Consulta o SIGTAP para saber o instrumento de cada procedimento.
-3. Envia para RAAS (`python -m raas`), BPA-C ou BPA-I (`python -m bpa`).
+3. Envia para RAAS (`python -m pec_bpa_raas raas`), BPA-C ou BPA-I (`python -m pec_bpa_raas bpa`).
 
 | Situação no SIGTAP | Destino |
 |---|---|
@@ -61,7 +66,7 @@ def linha(codigo, item):
 
 
 def main():
-    arquivo = sorted((RAIZ / "dados" / "sigtap").glob("*.json"))[-1]
+    arquivo = sorted(caminhos.PASTA_SIGTAP.glob("*.json"))[-1]
     dados = json.loads(arquivo.read_text(encoding="utf-8"))
     selecionados = {c: i for c, i in dados["procedimentos"].items()
                     if c.startswith("0301080") or any(s == "115" for s, _ in i["servicos"])}
@@ -74,9 +79,8 @@ def main():
     for titulo, linhas in partes.items():
         saida += [f"### {titulo} ({len(linhas)})\n", "| Código | Procedimento | Instrumentos | Serviço/class. | Atributos |",
                   "|---|---|---|---|---|", *linhas, ""]
-    destino = RAIZ / "docs" / "procedimentos_caps.md"
-    destino.write_text("\n".join(saida), encoding="utf-8", newline="\n")
-    print(f"OK: {len(selecionados)} procedimentos em docs/procedimentos_caps.md")
+    DESTINO.write_text("\n".join(saida), encoding="utf-8", newline="\n")
+    print(f"OK: {len(selecionados)} procedimentos em {DESTINO.relative_to(caminhos.RAIZ)}")
 
 
 if __name__ == "__main__":

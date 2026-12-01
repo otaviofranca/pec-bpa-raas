@@ -13,7 +13,7 @@ import pathlib
 import re
 import sys
 
-MESES = dict(zip("JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split(), range(1, 13)))
+MESES = dict(zip("JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split(), range(1, 13), strict=True))
 PADRAO_NOME = re.compile(r"^(PA|AA)\d{6}\.(" + "|".join(MESES) + r")$", re.I)
 
 # Posições dos layouts ATUAIS (1-based, inclusivo), truncadas no ponto em que
@@ -98,7 +98,7 @@ def analisa_terminadores(dados):
 
 
 def linhas_de(dados):
-    return [l for l in dados.split(b"\r\n") if l != b""]
+    return [bruta for bruta in dados.split(b"\r\n") if bruta != b""]
 
 
 class Agregado:
@@ -119,23 +119,23 @@ class Agregado:
 def analisa_bpa(linhas, ag):
     hdr = linhas[0]
     corpo = linhas[1:]
-    tipos = collections.Counter(l[:2] for l in corpo)
+    tipos = collections.Counter(bruta[:2] for bruta in corpo)
     soma = 0
     sem_num = 0
     folhas = {b"02": collections.defaultdict(list), b"03": collections.defaultdict(list)}
     invertidas = 0
     visto_03 = False
-    for l in corpo:
-        t = l[:2]
+    for bruta in corpo:
+        t = bruta[:2]
         if t == b"02":
             if visto_03:
                 invertidas += 1
-            ag.registra("BPA-02", l)
-            pa, qt, flh, seq = corta(l, 27, 36), corta(l, 40, 45), corta(l, 22, 24), corta(l, 25, 26)
+            ag.registra("BPA-02", bruta)
+            pa, qt, flh, seq = corta(bruta, 27, 36), corta(bruta, 40, 45), corta(bruta, 22, 24), corta(bruta, 25, 26)
         elif t == b"03":
             visto_03 = True
-            ag.registra("BPA-03", l)
-            pa, qt, flh, seq = corta(l, 50, 59), corta(l, 89, 94), corta(l, 45, 47), corta(l, 48, 49)
+            ag.registra("BPA-03", bruta)
+            pa, qt, flh, seq = corta(bruta, 50, 59), corta(bruta, 89, 94), corta(bruta, 45, 47), corta(bruta, 48, 49)
         else:
             continue
         p, q = inteiro(pa), inteiro(qt)
@@ -182,7 +182,7 @@ def analisa_bpa(linhas, ag):
 def analisa_raas(linhas, ag):
     hdr = linhas[0]
     corpo = linhas[1:]
-    tipos = collections.Counter(l[:2] for l in corpo)
+    tipos = collections.Counter(bruta[:2] for bruta in corpo)
     s16, s_cnes, s_cns = 0, 0, 0
     sem_num = 0
     grupos, total_ok, total_ruim, orfas = 0, 0, 0, 0
@@ -200,14 +200,14 @@ def analisa_raas(linhas, ag):
         else:
             total_ruim += 1
 
-    for l in corpo:
-        t = l[:2]
+    for bruta in corpo:
+        t = bruta[:2]
         if t == b"15":
             fecha()
-            atual_15, n16 = l, 0
+            atual_15, n16 = bruta, 0
             grupos += 1
-            ag.registra("RAAS-15", l)
-            c, n = inteiro(corta(l, 11, 17)), inteiro(corta(l, 18, 32))
+            ag.registra("RAAS-15", bruta)
+            c, n = inteiro(corta(bruta, 11, 17)), inteiro(corta(bruta, 18, 32))
             if c is None or n is None:
                 sem_num += 1
             else:
@@ -215,16 +215,16 @@ def analisa_raas(linhas, ag):
                 s_cns += n
                 cns_zero += n == 0
         elif t == b"16":
-            ag.registra("RAAS-16", l)
+            ag.registra("RAAS-16", bruta)
             if atual_15 is None:
                 orfas += 1
             else:
                 n16 += 1
-                if corta(l, 18, 40) == corta(atual_15, 18, 40):
+                if corta(bruta, 18, 40) == corta(atual_15, 18, 40):
                     vinculo_ok += 1
                 else:
                     vinculo_ruim += 1
-            p, q = inteiro(corta(l, 41, 50)), inteiro(corta(l, 86, 91))
+            p, q = inteiro(corta(bruta, 41, 50)), inteiro(corta(bruta, 86, 91))
             if p is None or q is None:
                 sem_num += 1
             else:

@@ -1,8 +1,8 @@
 """Somente dados fictícios."""
 import pytest
 
-from core import validadores as v
-from core.texto import normaliza_texto, so_digitos
+from pec_bpa_raas.core import validadores as v
+from pec_bpa_raas.core.texto import normaliza_texto, so_digitos
 from popula_banco_ficticio import cns_ficticio, cpf_ficticio, invalida_cns
 
 

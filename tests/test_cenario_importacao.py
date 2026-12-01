@@ -15,7 +15,7 @@ def test_chaves_nao_se_repetem():
     m = _massa()
     for tabela, chave in (("tb_cidadao", "co_seq_cidadao"), ("tb_fat_cidadao_pec", "co_seq_fat_cidadao_pec"),
                           ("tb_dim_procedimento", "co_seq_dim_procedimento"), ("tb_dim_cid", "co_seq_dim_cid")):
-        valores = [l[chave] for l in m.tabelas[tabela]]
+        valores = [linha[chave] for linha in m.tabelas[tabela]]
         assert len(valores) == len(set(valores)), tabela
 
 
@@ -29,8 +29,14 @@ def test_pessoas_sao_ficticias_e_sem_digitos_no_nome():
         novos = [c for c in cidadaos if c["co_seq_cidadao"] in range(inicio, inicio + len(nomes))]
         assert len(novos) == len(nomes)
         for c in novos:
-            assert c["no_cidadao"].startswith("TESTE PACIENTE ") and not re.search(r"\d", c["no_cidadao"] + c["no_mae"])
+            texto = c["no_cidadao"] + c["no_mae"]
+            assert c["no_cidadao"].startswith("TESTE ") and c["no_mae"].startswith("TESTE ") and not re.search(r"\d", texto)
+            assert "TESTE" in c["ds_logradouro"] and "TESTE" in c["no_bairro"] and "TESTE" in c["ds_complemento"]
+            assert c["ds_email"].startswith("teste.") and len(c["ds_email"]) <= 40
+            assert len(c["nu_telefone_contato"]) == 10 and len(c["nu_telefone_celular"]) == 11
         assert [c["nu_cpf"] for c in novos].count(None) == 1
+        sexo = {"F": "FEMININO", "M": "MASCULINO"}
+        assert [c["no_sexo"] for c in novos] == [sexo[p[1]] for p in nomes]
 
 
 def _datas(dias):
@@ -47,5 +53,5 @@ def test_atendimentos_em_dias_uteis_sem_data_futura():
 def test_producao_fica_so_na_unidade_do_teste():
     m = _massa()
     for tabela, coluna in (("tb_fat_proced_atend", "co_dim_unidade_saude"), ("tb_fat_atividade_coletiva", "co_dim_unidade_saude")):
-        datas_nov = [l for l in m.tabelas[tabela] if l["co_dim_tempo"] // 100 == 202611]
-        assert datas_nov and all(l[coluna] == pop.UNIDADE_IMPORTACAO for l in datas_nov)
+        datas_nov = [linha for linha in m.tabelas[tabela] if linha["co_dim_tempo"] // 100 == 202611]
+        assert datas_nov and all(linha[coluna] == pop.UNIDADE_IMPORTACAO for linha in datas_nov)

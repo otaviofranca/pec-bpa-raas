@@ -3,15 +3,15 @@ import io
 import json
 import zipfile
 
-from core import cnes
-from core.relatorio import Relatorio
+from pec_bpa_raas.core import cnes
+from pec_bpa_raas.core.relatorio import Relatorio
 
 UNIDADE = "2299999999990"
 CNS_A, CNS_B = "700000000000001", "700000000000002"
 
 
 def _csv(cabecalho, *linhas):
-    return "\r\n".join(";".join(f'"{c}"' for c in l) for l in (cabecalho, *linhas)) + "\r\n"
+    return "\r\n".join(";".join(f'"{c}"' for c in linha) for linha in (cabecalho, *linhas)) + "\r\n"
 
 
 def _zip():

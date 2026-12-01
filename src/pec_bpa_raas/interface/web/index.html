@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produção CAPS · Fundação Municipal de Saúde de Teresina</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="marca-app"><img src="logo_fms.png" alt="FMS"><div><b id="nome-unidade">—</b><span id="cnes-unidade"></span></div></div>
+    <button class="menu ativo" data-pag="producao">⇪ Produção</button>
+    <button class="menu" data-pag="correcoes">✎ Glosas<span class="cont" id="contador" hidden></span></button>
+    <div class="pe"><label for="unidade">Unidade</label><select id="unidade"></select>
+      <span>Dados buscados no PEC:</span><br><b id="quando">ainda não</b><br><button id="atualizar-cnes">Atualizar base do CNES</button><div id="cnes-situacao"></div></div>
+  </nav>
+
+  <div class="conteudo">
+    <div class="topo">
+      <h1 id="titulo">Produção do mês</h1>
+      <div class="seletor"><button id="mes-anterior" aria-label="Mês anterior">‹</button><b id="mes">—</b><button id="mes-seguinte" aria-label="Próximo mês">›</button></div>
+      <button class="botao s" id="buscar">Buscar dados do PEC</button>
+    </div>
+
+    <section class="pagina visivel" id="producao">
+      <div class="cartao mensagem" id="mensagem" role="status" hidden></div>
+      <div class="passos">
+        <div class="passo atual" id="passo-buscar"><span class="n">1</span>Buscar dados do PEC</div>
+        <div class="passo" id="passo-gerar"><span class="n">2</span>Gerar arquivos</div>
+      </div>
+      <div class="instrumentos" id="instrumentos"></div>
+      <div class="cartao" id="erros" hidden></div>
+      <div class="cartao acao">
+        <div><h2 id="titulo-gerar">Gerar a produção</h2><div class="sub" id="texto-gerar">Busque os dados do PEC primeiro.</div></div>
+        <button class="botao p" id="gerar" disabled>Gerar arquivos</button>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Arquivos do mês</h2><button class="botao s" id="abrir-pasta">Abrir pasta</button></div>
+        <div id="arquivos"></div>
+      </div>
+      <div class="cartao" id="avisos" hidden></div>
+    </section>
+
+    <section class="pagina" id="correcoes">
+      <div class="cartao acao">
+        <div><h2 id="resumo-glosas">Nenhuma glosa neste mês</h2>
+          <div class="sub">Um erro reprova o arquivo inteiro: depois de corrigir, toda a produção é gerada e enviada de novo.</div></div>
+        <button class="botao p" id="regerar" disabled>Gerar a produção completa de novo</button>
+      </div>
+      <div class="glosas">
+        <div>
+          <input class="busca" id="busca" placeholder="Nome, CPF ou procedimento" autocomplete="off">
+          <div id="achados"></div>
+          <div class="rotulo">Informadas pelo faturamento</div>
+          <div id="lista"></div>
+        </div>
+        <div>
+          <div class="sem-ficha" id="sem-ficha">O formulário do registro aparece aqui, preenchido, para corrigir.</div>
+          <div id="area-ficha" hidden>
+            <div class="cartao mensagem" id="aviso-ficha" role="status" hidden></div>
+            <div class="informado"><label for="erro">Erro informado pelo faturamento</label><textarea id="erro" maxlength="500" placeholder="Anote aqui o que o faturamento informou"></textarea></div>
+            <div class="folha"><div id="ficha"></div>
+              <div class="rodape-ficha"><p>Altere o campo com erro. A correção vale para o arquivo; o PEC não muda.</p>
+                <div class="botoes-ficha"><button class="botao s" id="remover">Remover glosa</button><button class="botao p" id="salvar" disabled>Salvar correção</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="status">
+    <span id="pec">PEC ainda não consultado</span><span id="sigtap"></span><span id="bdsia"></span><span id="base-cnes"></span>
+    <span class="fim">Roda só neste computador</span>
+  </footer>
+</div>
+<script src="glosas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

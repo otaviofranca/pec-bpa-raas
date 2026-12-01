@@ -6,18 +6,17 @@ import json
 import pytest
 import yaml
 
-from bpa.__main__ import valida_config_bpa
-from bpa.regras import instrumento
-from core import bdsia
-from core import config as cfg
-from core.arquivo import ArquivoBloqueado, grava_arquivo, nome_arquivo
-from core.banco import carrega_env, limites_competencia
-from core.controle import controle_bpa, controle_raas
-from core import sigtap
-from core.producao import meses_completos, restringe_procedimentos
-from core.relatorio import Relatorio
-from core.sigtap import carrega_sigtap
-from raas.__main__ import valida_config_raas
+from pec_bpa_raas.bpa.__main__ import valida_config_bpa
+from pec_bpa_raas.bpa.regras import instrumento
+from pec_bpa_raas.core import bdsia, sigtap
+from pec_bpa_raas.core import config as cfg
+from pec_bpa_raas.core.arquivo import ArquivoBloqueado, grava_arquivo, nome_arquivo
+from pec_bpa_raas.core.banco import carrega_env, limites_competencia
+from pec_bpa_raas.core.controle import controle_bpa, controle_raas
+from pec_bpa_raas.core.producao import meses_completos, restringe_procedimentos
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.core.sigtap import carrega_sigtap
+from pec_bpa_raas.raas.__main__ import valida_config_raas
 
 
 def _item(id_tecnico, procedimento):
