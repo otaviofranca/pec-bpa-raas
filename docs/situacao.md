@@ -6,12 +6,13 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 
 | Frente | Situação | Próximo passo |
 |---|---|---|
-| Código | Organizado em pacote (`src/pec_bpa_raas/`), 375 testes passando, inclusive os 32 de banco no banco simulado; cobertura de 85% | Mudanças novas por ramo e pull request, com a CI passando |
+| Código | Organizado em pacote (`src/pec_bpa_raas/`), 380 testes passando, inclusive os 32 de banco no banco simulado; cobertura de 85% | Mudanças novas por ramo e pull request, com a CI passando |
+| Documentação | `docs/` como fonte da verdade; README novo; wiki do projeto em `wiki/`, com 72 páginas | Manter a wiki em dia a cada mudança (`tools/gera_navegacao_wiki.py` quando o índice mudar) |
 | PEC real | Sem acesso: as consultas só rodaram no banco simulado | Pedir à TI da FMS um usuário somente leitura e seguir [verificar_banco_real.md](operacao/verificar_banco_real.md); o primeiro item é `co_dim_procedimento_avaliado` |
 | BPA-Mag | O BPA de teste de 11/2026 entra na base, mas a exportação sai só com o cabeçalho | Importar o kit do SIA 202611a no BPA-Mag, rodar a consistência e trazer o relatório |
 | RAAS3 | Formato aceito em 16/11; o arquivo atual (admissões corrigidas em 27/11) ainda não foi importado | Importar o AA de 10/2026. **Antes de exportar para a FMS, tirar da base do RAAS3 os 7 pacientes fictícios** |
 | FMS | Respostas pendentes | Levar as perguntas de [pendencias_fms.md](pendencias_fms.md) |
-| GitHub | `main` em dia desde 01/12/2026: estado de 27/11 e reorganização juntados pelo pull request #1, com a CI verde | Levar o README novo à `main` por pull request |
+| GitHub | `main` em dia desde 01/12/2026: reorganização (pull request #1) e README novo (pull request #2) juntados, com a CI verde | Levar a wiki à `main` por pull request, no ramo `docs/wiki` |
 
 ### Ambiente desta máquina
 
@@ -32,7 +33,8 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 - Documentação revista: o `CLAUDE.md` virou só as regras de trabalho; decisões, situação, requisitos e arquitetura ganharam documentos próprios em `docs/`.
 - Os arquivos de teste de `saida/caps_ad/` (o `AA378803.OUT` de 10/2026 e o `PA378803.NOV` de 11/2026) não estavam no backup de 27/11. Para gerar de novo, use o cenário de importação de [banco_simulado.md](operacao/banco_simulado.md#cenário-para-testar-a-importação-no-bpa-mag-e-no-raas3).
 - Commit e envio a pedido do responsável, no ramo `refatoracao/organizacao-do-projeto`, com pull request para a `main` ([fluxo](../CONTRIBUTING.md#fluxo-de-trabalho)). Primeiro commit: o estado de 27/11, tirado do backup, com os protótipos de tela; a única mudança foi a marca `lgpd: ficticio` nas 4 linhas com o CPF de exemplo de `tests/test_glosas.py`. Esse estado passa nos próprios testes (282 aprovados, 49 pulados por falta de banco e de arquivos reais). Segundo commit: a reorganização. Os dois passaram pelo gancho de segurança, e um cruzamento de uso único dos nomes dos arquivos reais com tudo o que foi enviado só achou rótulos de relatório e nomes de instituição, nenhum nome de pessoa. Commits sem coautoria do assistente (D06).
-- O responsável juntou o pull request #1 à `main` com commit de merge, que preserva os dois commits; a CI passou no Linux (358 testes com banco) e no Windows (326 sem banco). Depois, README reescrito no ramo `docs/melhora-readme`: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação por público.
+- O responsável juntou o pull request #1 à `main` com commit de merge, que preserva os dois commits; a CI passou no Linux (358 testes com banco) e no Windows (326 sem banco). Depois, README reescrito no ramo `docs/melhora-readme`: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação por público; juntado pelo pull request #2, com a CI verde.
+- **Wiki do projeto**, a pedido do responsável, na pasta `wiki/` do repositório (escolha do responsável: a aba Wiki do GitHub exigiria plano pago num repositório privado). São 72 páginas em 9 seções, com a história completa, a visão do prontuário único e o roadmap (outras unidades, APAC e RAAS-AD no SIA, AIH no SIH), todas as páginas sugeridas pelo responsável e outras. As capturas de tela e os exemplos de comandos e da API são reais, feitos com o banco simulado e a unidade fictícia `caps_teste`; a glosa de teste registrada ao abrir uma ficha foi removida em seguida. Novos: `tools/gera_navegacao_wiki.py` (rodapé de navegação) e `tests/test_documentacao.py` (links, âncoras, índice e navegação). Corrigida a contagem de testes do CA03 em `requisitos.md`.
 
 ### 27/11/2026
 

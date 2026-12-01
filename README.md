@@ -115,6 +115,8 @@ Rotina mensal passo a passo e o que fazer com cada código do relatório: [manua
 
 Todos os documentos: [docs/README.md](docs/README.md).
 
+**[Wiki do projeto](wiki/README.md):** a história completa, o contexto do SUS, tutoriais passo a passo, capturas de tela, FAQ, glossário, a API local, a operação e o roadmap até o prontuário único.
+
 ## Organização do repositório
 
 | Pasta | Conteúdo |
@@ -123,7 +125,8 @@ Todos os documentos: [docs/README.md](docs/README.md).
 | `config/` | Uma configuração por unidade |
 | `dados/` | SIGTAP e BDSIA (públicos); a base do CNES e as correções de glosa ficam fora do Git |
 | `tests/`, `tools/`, `db_simulado/` | Testes, ferramentas de desenvolvimento e o banco fictício de teste |
-| `docs/` | Documentação |
+| `docs/` | Documentação: a fonte da verdade |
+| `wiki/` | Wiki do projeto: explica, conta a história e ensina |
 | `saida/`, `referencia_real/` | Arquivos gerados e arquivos reais: só neste computador, fora do Git |
 
 Como as partes se encaixam: [arquitetura.md](docs/arquitetura.md).
