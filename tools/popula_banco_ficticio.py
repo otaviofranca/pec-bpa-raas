@@ -20,14 +20,10 @@ import argparse
 import calendar
 import datetime as dt
 import os
-import pathlib
 import sys
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ))
-
-from core.config import carrega_config  # noqa: E402
-from core.validadores import cns_valido  # noqa: E402
+from pec_bpa_raas.core.config import carrega_config
+from pec_bpa_raas.core.validadores import cns_valido
 
 BANCO_ESPERADO = "pec_simulado"
 COMPETENCIA = 202610
@@ -397,7 +393,7 @@ def _pacientes_importacao(m, pessoas, primeiro_co, primeira_semente, ajustes_por
 
 def quem(i):
     """Profissional e CBO fictícios, em rodízio."""
-    return dict(zip(("prof", "cbo"), EXECUTORES[i % len(EXECUTORES)]))
+    return dict(zip(("prof", "cbo"), EXECUTORES[i % len(EXECUTORES)], strict=True))
 
 
 def _producao_raas(m):

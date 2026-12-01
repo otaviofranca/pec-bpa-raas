@@ -1,153 +1,49 @@
-# PROMPT PARA O CLAUDE NO VS CODE — Sistemas PEC → BPA e PEC → RAAS
+# CLAUDE.md
 
-> Como usar: abra a pasta do projeto no VS Code, crie `docs/` e `referencia_real/` (ver seção 2), cole o texto abaixo da linha `=== COPIAR DAQUI ===` no Claude Code. Peça para ele gravar o conteúdo também em um arquivo `CLAUDE.md` na raiz do projeto (assim ele relê as regras em toda sessão).
+Instruções para o Claude Code neste repositório. Leia antes de qualquer tarefa. Mapa da documentação: [docs/README.md](docs/README.md).
 
-=== COPIAR DAQUI ===
+## O projeto
 
-# Contexto
+Sistema em Python que lê a produção do PEC e-SUS APS (PostgreSQL, somente leitura) e gera os arquivos de exportação do DATASUS: **RAAS-PSI** (`AAxxxxxx.mmm` e protocolo, importados no RAAS3) e **BPA** (`PAxxxxxx.mmm` e `RELEXP.PRN`, importados no BPA-Mag). Unidade inicial: CAPS AD II de Teresina (`config/caps_ad.yml`); outras unidades entram só por configuração.
 
-Sou profissional de um CAPS em Teresina (PI) que está migrando para o PEC e-SUS APS. A produção precisa chegar à Fundação Municipal de Saúde (FMS) em dois formatos de exportação do DATASUS:
+Situação atual e próximos passos: [docs/situacao.md](docs/situacao.md). Decisões do responsável: [docs/decisoes.md](docs/decisoes.md).
 
-1. **BPA** (Boletim de Produção Ambulatorial, BPA-C consolidado e BPA-I individualizado) — arquivo `PAxxxxxx.mmm`
-2. **RAAS-PSI** (Registro das Ações Ambulatoriais de Saúde – Psicossocial) — arquivo `AAxxxxxx.mmm`
+## Regras inegociáveis
 
-(`xxxxxx` = 6 primeiros dígitos do CNES; `mmm` = JAN, FEV, MAR, ABR, MAI, JUN, JUL, AGO, SET, OUT, NOV, DEZ.)
+1. **Os layouts oficiais são a fonte da verdade.** Estão em `docs/oficiais/` (PDF e texto extraído), transcritos em `docs/especificacao/layout_*.md`. Nunca invente posição, tamanho ou domínio de campo. Em caso de dúvida, pare e pergunte.
+2. **Nunca invente tabelas ou colunas do PEC.** Campo exigido pelo layout que não existe no PEC é resolvido com configuração ou regra explícita aprovada, jamais com valor chutado. As consultas são SIMULADO até a confirmação no banco real ([verificar_banco_real.md](docs/operacao/verificar_banco_real.md)).
+3. **Banco somente leitura.** Nada de INSERT/UPDATE/DELETE/DDL; credenciais só no `.env`, fora do Git. `tools/popula_banco_ficticio.py` é o único script que grava, e só no banco simulado: **nunca** rode no banco real.
+4. **LGPD.** Dados reais de pacientes (banco, arquivos de produção, `saida/`, `referencia_real/`, `dados/cnes/`, `dados/complementos/`) **nunca** vão para o Git, logs, mensagens de erro ou esta conversa. Não imprima conteúdo de linha de arquivo real: analise só a estrutura. Testes só com dados fictícios; não rode `pytest -l`. Arquivos reais fora do projeto (`Downloads\arquivos produção\`, exportações do RAAS3): só estrutura, nunca copiar para o projeto. Não cole dados reais no chat; descreva a estrutura. Regras completas: [SECURITY.md](SECURITY.md).
+5. **Não gerar arquivo quando houver erro bloqueante.** Validar tudo antes; relatório por registro com ID técnico, sem dado pessoal.
+6. Trabalhe em **etapas pequenas**, rode os testes a cada etapa e mostre o que fez antes de seguir para a próxima.
 
-Quero **dois sistemas (um módulo para cada)**, no mesmo repositório, que leiam os dados do banco do PEC (PostgreSQL) e gerem os arquivos de exportação, prontos para importar nos sistemas oficiais (BPA-Mag e RAAS3). O projeto deve ser **escalável para outras unidades**: tudo que for específico da unidade (CNES, CNPJ, órgão, sigla, destino, competência, caminhos) vem de configuração, nunca fixo no código.
-
-# Regras inegociáveis
-
-1. **Os layouts oficiais são a fonte da verdade.** Estão em `docs/` (PDF + texto extraído). Nunca invente posição, tamanho ou domínio de campo. Em caso de dúvida, pare e pergunte.
-2. **Nunca invente tabelas ou colunas do PEC.** Antes de escrever qualquer SQL, rode (somente leitura) consultas ao `information_schema` do banco real e/ou leia o esquema documentado em `docs/` e me mostre o mapeamento proposto para eu confirmar. Campo exigido pelo layout que **não existe** no PEC deve ser listado como "não existe no PEC" e resolvido com configuração, tabela auxiliar (CSV) ou regra explícita — jamais com valor chutado.
-3. **Banco somente leitura.** Usuário de leitura apenas, nada de INSERT/UPDATE/DELETE/DDL. Preferencialmente rodar contra uma cópia/réplica do banco. Credenciais só em `.env` (fora do Git).
-4. **LGPD.** Dados reais de pacientes (banco, arquivos de produção reais, saídas geradas) **nunca** vão para o Git, para logs, para mensagens de erro ou para esta conversa. Crie `.gitignore` desde o primeiro commit (`.env`, `referencia_real/`, `saida/`, `*.csv` de dados, `*.JAN`…`*.DEZ`). Logs mostram apenas contagens e IDs técnicos, nunca nome/CNS/CPF/endereço. Testes usam **somente dados fictícios/anonimizados**.
-5. **Não gerar arquivo quando houver erro bloqueante.** Validar tudo antes; produzir relatório de erros/avisos por registro (identificado por ID interno, sem dados pessoais) e só gravar o arquivo final se não houver erro bloqueante.
-6. Trabalhe em etapas pequenas, rode os testes a cada etapa e me mostre o que fez antes de seguir para a próxima.
-
-# Entradas disponíveis
-
-- `docs/layout_bpa.pdf` — Layout de Exportação do BPA **atual**.
-- `docs/layout_raas.pdf` — Layout de Exportação da RAAS **atual** (agosto/2026).
-- `docs/raas_leia_me.pdf` — notas do RAAS3 (03.00 em 05/11/2026 e 03.01 em 06/11/2026).
-- `referencia_real/` — **arquivos de produção reais** (já no formato de exportação, de 2020/2021). **Contêm dados pessoais: ficam só na minha máquina, fora do Git. Não imprima o conteúdo das linhas; analise apenas a estrutura.**
-- `gerar_raas.py` — protótipo de gerador RAAS (lê CSVs, valida, monta o TXT, calcula o campo de controle). Reaproveite as funções de formatação/validação (CNS, CPF, DV do IBGE, campo de controle). **Atenção:** os formatos de CSV desse protótipo foram definidos por conveniência, não vêm do PEC; devem ser substituídos pela extração real do banco.
-
-# O que descobrimos sobre os layouts (confira nos PDFs)
-
-**Arquivos reais de referência são do layout ANTIGO** (2020/2021) e os layouts atuais são maiores. Eles servem para validar *estrutura, ordem das linhas, CRLF, convenções de nome e lógica do campo de controle*, mas **não** são byte-a-byte comparáveis com a saída do layout atual:
-
-| Linha | Real (sem CRLF) | Layout atual (com CRLF) |
-|---|---|---|
-| BPA 01 cabeçalho | 126 | 132 |
-| BPA 02 (BPA-C) | 48 | 50 |
-| BPA 03 (BPA-I) | 338 | 353 |
-| RAAS 01 cabeçalho | 144 | 159 |
-| RAAS 15 paciente | 395 | 409 |
-| RAAS 16 ação | 99 | 112 |
-
-(Os números reais acima são o que medi nos arquivos sem contar CR+LF; some 2 para comparar com o layout.) Os arquivos reais mostram: terminador CR+LF; BPA-C tem linhas `02` (uma por folha/procedimento/CBO/idade) e BPA-I linhas `03`; RAAS tem 1 linha `15` por paciente seguida de linhas `16` das ações; cabeçalho `#BPA#` / `#RAS#` com competência AAAAMM.
-
-**Novidades do BPA atual que o antigo não tinha:** BPA-I passa a ter CPF do paciente (pos. 339–349), situação de rua (350, N/S, válido a partir da competência 12/2024) e sem CPF/registro civil (351, N/S, válido a partir da competência 07/2026); regra: identificar o paciente por **CPF ou CNS, nunca os dois**.
-
-**Campo de controle (BPA e RAAS):** (soma dos códigos de procedimento + quantidades) mod 1111, + 1111. Na RAAS, soma também CNES + CNS das linhas 15 — conferir no PDF. Valide a fórmula contra os arquivos reais (esse é um bom teste: recalcular o controle dos arquivos reais e comparar com o do cabeçalho).
-
-# Tarefas, em ordem
-
-**Etapa 0 — Inspeção (sem escrever código de produção)**
-1. Extraia o texto dos PDFs de `docs/` e gere `docs/layout_bpa.md` e `docs/layout_raas.md` com tabelas posição-a-posição. Compare com o que está acima e me aponte divergências.
-2. Analise `referencia_real/` (**só estrutura**): tipos de linha, comprimentos, contagens, nomes de arquivo, cabeçalhos, e se o campo de controle recalculado bate com o do cabeçalho. Não exiba dados pessoais.
-3. **Analise o repositório `esus-mapeamento-sql` (a pasta aberta no VS Code, ou a pasta indicada por mim em `repos/esus-mapeamento-sql`).** Leia o README, o esquema/tabelas e as consultas existentes. Faça um inventário: quais tabelas e colunas do PEC ele documenta (cidadão, profissional, unidade/CNES, equipe/INE, atendimento individual, procedimentos SIGTAP, CID/CIAP, CBO, datas) e para qual versão do PEC o mapeamento foi feito. Gere `docs/inventario_esus_mapeamento.md` com: (a) o que já cobre campos de BPA/RAAS, (b) o que falta, (c) o que parece desatualizado ou duvidoso. Esse repositório é **ponto de partida**, não verdade absoluta: toda tabela/coluna que você for usar nas consultas deve ser confirmada no banco real do CAPS (passo seguinte) e na versão do PEC instalada. Reaproveite as consultas dele como base das extrações, citando de qual arquivo vieram.
-4. Crie um script `tools/inspeciona_banco.py` que conecta (somente leitura) ao PostgreSQL do PEC via variáveis de ambiente e imprime: versão do PEC (se houver tabela de versão), lista de tabelas `tb_*`, `tb_fat_*`, `tb_dim_*`, `tb_cds_*` e suas colunas. Eu rodo e devolvo o resultado.
-
-**Etapa 1 — Mapeamento (documento, sem código ainda)**
-Com o inventário do `esus-mapeamento-sql` e o resultado da inspeção do banco (Etapa 0), produza `docs/mapeamento_bpa.md` e `docs/mapeamento_raas.md`: para **cada campo do layout** → tabela.coluna do PEC (ou "não existe no PEC → solução proposta"), transformação, e se é obrigatório. Marque o que é incerto. **Pare e espere minha confirmação.**
-Pontos de atenção conhecidos do PEC: datas em `tb_fat_*` como inteiro `co_dim_tempo` (AAAAMMDD) ligado a `tb_dim_tempo`; duplicação ao juntar subfatos; mesma pessoa repetida no DW (usar `tb_cidadao`/CNS mais recente, deduplicar); procedimentos em SIGTAP e CBO/CNES/INE vindos das dimensões de profissional/unidade/equipe; CID10/CIAP2 vêm de problemas/condições avaliados; verificar de onde vem o "caráter do atendimento", "origem", "destino", "tipo de droga" (RAAS) — provavelmente **não** existem no PEC.
-
-**Etapa 2 — Núcleo comum (`core/`)**
-Biblioteca para: montar linhas de largura fixa a partir de especificação (nome, início, fim, tipo NUM/ALFA, default, obrigatório), validação de CNS/CPF/CNES/CBO/IBGE (com DV)/CID/SIGTAP, normalização de texto (maiúsculas, sem acento, caracteres permitidos), campo de controle, CRLF, nomes de arquivo (`PAxxxxxx.mmm`, `AAxxxxxx.mmm`), encoding (confirmar nos reais; provavelmente ASCII/Latin-1), relatório de erros. Specs dos layouts em arquivos de dados (YAML/JSON) gerados dos PDFs, não espalhados no código.
-
-**Etapa 3 — Sistema RAAS (`raas/`)**
-Extração SQL → validação → TXT. Config por unidade (`config/<unidade>.yml`). CLI: `python -m raas --unidade caps_ad --competencia 202610 --validar-apenas` e sem a flag para gerar. Relatório de pendências para eu corrigir no cadastro do PEC. Seguir as regras de pendência do RAAS3 (leia o `raas_leia_me`).
-
-**Etapa 4 — Sistema BPA (`bpa/`)**
-Mesmo padrão. Decidir comigo, por procedimento SIGTAP, se vai em BPA-C (consolidado) ou BPA-I (individualizado), conforme a exigência da FMS. Gerar linhas 02/03 com folhas (máx. de linhas por folha conforme o layout) e sequência.
-
-**Etapa 5 — Testes**
-- Unitários dos validadores e do montador de linhas (dados fictícios).
-- Teste de "ida e volta": parsear os arquivos de `referencia_real/` com as specs **do layout antigo** e checar que os campos fazem sentido e o controle recalculado bate (valida minha leitura do layout).
-- Teste de ponta a ponta com um banco PostgreSQL fictício de teste (script que cria um schema mínimo com dados inventados).
-- Verificação final manual: importar o arquivo gerado no BPA-Mag / RAAS3 em ambiente de teste, com a TI da FMS e backup.
-
-**Etapa 6 — Documentação**
-`README.md` com instalação, `.env.example`, como configurar nova unidade, como rodar, como interpretar o relatório de erros, e o aviso de LGPD.
-
-# Como quero que você trabalhe
+## Como trabalhar
 
 - Português nas mensagens, comentários e documentação.
-- Python 3.11+, `psycopg` (ou `psycopg2`), `pyyaml`, `pytest`. Sem frameworks pesados. Código simples e legível; funções pequenas.
-- Antes de cada etapa, diga em 3–5 linhas o que vai fazer. Ao final, o que mudou e o que falta.
-- Se algo exigir decisão minha (ex.: qual procedimento vai em BPA-C vs BPA-I, qual valor padrão usar para campo ausente no PEC), **pergunte** em vez de assumir.
-- Comece agora pela **Etapa 0**.
+- Python 3.11+, `psycopg`, `pyyaml`, `pytest`. Sem frameworks pesados. Código simples e legível; funções pequenas. Caminhos sempre por `pec_bpa_raas.caminhos`.
+- Antes de cada etapa, diga em 3 a 5 linhas o que vai fazer. Ao final, o que mudou e o que falta.
+- Se algo exigir decisão do responsável (por exemplo, qual procedimento vai em BPA-C ou BPA-I, ou que valor usar para campo ausente no PEC), **pergunte** em vez de assumir, e registre a resposta em `docs/decisoes.md`.
+- Não altere arquivo gerado para contornar erro do BPA-Mag ou do RAAS3, nem mexa nas bases deles. Não reproduza o código interno que eles gravam nas posições reservadas. Não use os endpoints internos do site do CNES.
+- **Commit e push só quando o responsável pedir**, num ramo com pull request ([fluxo](CONTRIBUTING.md#fluxo-de-trabalho)). **Sem coautoria do assistente:** nada de linha `Co-Authored-By` nos commits nem de "Generated with" nos pull requests (D06). Antes de enviar, `python tools/verifica_seguranca.py --todos` precisa sair limpo (o gancho de commit confere o que foi preparado).
 
-# Estado do projeto e decisões já tomadas
+## Comandos
 
-- Etapas 0 a 6 feitas, exceto a importação manual no BPA-Mag e no RAAS3 (roteiro em `docs/teste_importacao.md`), que depende do PEC real. `tests/test_referencia_real.py` lê `referencia_real/` e só pode expor contagens e nomes de campo; não rodar com `pytest -l`. O banco real do PEC ainda não está acessível: o trabalho usa o **banco SIMULADO** (`db_simulado/`, `docs/banco_simulado.md`). Antes de usar o real, seguir `docs/verificar_banco_real.md`; **primeiro item**: confirmar se `co_dim_procedimento_avaliado` (usado em `sql/acoes_fai.sql`) é o procedimento realizado ou resultado de exame (`tools/diagnostico_procedimentos.py`, só códigos e contagens). Mapa `esus-mapeamento-sql` atualizado em 27/11/2026 para o PEC 5.6.1 (`a0a6fb0`; 5.5.28 na marca `v1.0.0`): colunas de `sql/` iguais nas duas; perguntar à TI a versão do CAPS.
-- Teste no BPA-Mag e no RAAS3 sem o PEC: `tools/popula_banco_ficticio.py --importacao caps_ad` cria BPA de 11/2026 e RAAS de 10 e 11/2026 no CNES real com pessoas e profissionais fictícios. Nunca usar pessoas reais nesse cenário; o arquivo gerado não vai para a FMS.
-- A conexão fica só no `.env`; cada consulta fica em um arquivo de `sql/`. `tools/popula_banco_ficticio.py` é o único script que grava, e só no banco simulado.
-- Origem na RAAS linha 16: `EXT`, em configuração por unidade, pendente de confirmação da FMS.
-- Formato dos programas oficiais, aprovado em 16/11/2026 e aplicado no `caps_ad.yml`: cabeçalho do BPA com 128 posições e da RAAS com 146 (`layout_overrides`; o PDF descreve brancos que os programas não gravam); RAAS com município de 6 dígitos + espaço (`raas.municipio_sem_dv`), caráter `01` (`raas.carater_padrao`) e BDSIA em maiúscula; total de folhas do BPA contando cada folha de cada profissional. Destino FUNDACAO MUNICIPAL DE SAUDE, `M`, e órgão CENTRO DE ATENCAO PSICOSSOCIAL, como nas remessas reais. Origem `EXT` e versão própria no cabeçalho continuam; o código interno que BPA-Mag e RAAS gravam nas posições reservadas não é reproduzido.
-- RAAS de janeiro: pendência em `docs/pendencias_fms.md`.
-- Autorização na RAAS: em branco no CAPS (`layout_overrides`); ação com atributo 036 no SIGTAP é erro bloqueante.
-- INE no BPA-I: `bpa.preenche_ine` por unidade. `true` na Atenção Primária (obrigatório); `false` fora dela, como no CAPS (em branco).
-- A unidade não fará digitação por paciente: sem CSV complementar. Tudo que for por paciente vem do PEC, direto ou por regra explícita (status REGRA em `docs/mapeamento_raas.md`), sujeita à aprovação da FMS. Única exceção: CNS ou CPF de paciente sem nenhum dos dois no PEC, digitado na janela e guardado em `dados/complementos/` (fora do Git); o PEC sempre tem prioridade.
-- Identificação do paciente na RAAS e no BPA-I: CPF válido primeiro (decisão do responsável); sem ele, CNS válido; nunca os dois. Na tela de digitação de CNS ou CPF, o nome do paciente é buscado no PEC na hora e aparece só ali, sem ir para arquivo, relatório ou log (exceção autorizada à regra de só mostrar ID técnico).
-- Regras de preenchimento revistas em 16/11/2026: CID principal da RAAS continua o mais recente do mês aceito pelo SIGTAP; origem `01` (demanda espontânea) sempre, para todos, inclusive nas fichas de glosa (confirmado em 27/11/2026); data de admissão = primeira consulta (atendimento individual) do usuário no CAPS, nunca posterior ao primeiro atendimento (revisto em 27/11/2026): na prática, a data mais antiga de qualquer ficha em todo o histórico, com aviso quando não é de uma consulta; prontuário em branco (não obrigatório); uso de drogas pela regra original (CID e cadastro; sem registro, "Não"), após o responsável desistir do "Sim sempre"; destino padrão permanência `00` no CAPS AD (`raas.destino_pelas_condutas: false`), com óbito do cadastro automático (`04`). Confirmado em 27/11/2026: **todos saem como permanência, mesmo com alta ou encaminhamento** (não ler as condutas do PEC nem criar marcação antes do envio; a ficha de glosa continua permitindo).
-- Guia "Codigos_SIGTAP_CAPS_AD_II.pdf" (gerado por IA, trazido pelo responsável) conferido no SIGTAP 11/2026 em 16/11/2026: classificação 115/004 é SRT tipo I, não CAPS AD II (CAPS usa 115/002); testes rápidos 0214010040, 0214010090 e 0214010104 não existem (corretos: HIV 0214010058, hepatite C 0214010295, hepatite B 0214010228; sífilis 0214010074 existe); Z00.4, Z71.4 e Z71.5 não são aceitos no acolhimento inicial; 0301080372 é de Unidade de Acolhimento (115/006), não de CAPS; SIGTAP habilita 0301080038 e 0301080020 também para CAPSad (0619), mas seguem fora por decisão do responsável. Procedimentos complementares (consultas 03.01.01, medicação, aferição, testes) não estão na lista do CAPS AD; incluir só se o responsável confirmar que o CAPS os realiza.
-- Interface nova em discussão: protótipo em `prototipo/painel.html` (painel, exportação de RAAS/BPA-I/BPA-C, fichas no formato dos formulários, usuários e profissionais). Pendentes: nomes de pacientes nas telas (só na tela, com CPF/CNS mascarados), correção de campos na ficha guardada no computador, BPA-C e BPA-I no mesmo arquivo PA, e página no navegador servida pelo Python em vez de tkinter.
-- 27/11/2026: o responsável não gostou da janela atual e quer algo simples, minimalista, elegante e suave, só para gerar a produção do mês e corrigir inconsistências. A primeira tentativa (página única, clara) foi recusada: "parece site, não sistema; preferia o anterior". Escolha do responsável: **menu lateral**. `prototipo/simples.html` agora usa o visual do `painel.html` só com Produção e Correções (fichas no formato dos formulários), sem painel, gráficos nem consultas; abrir em janela própria (`msedge --app`). Esclarecido pelo responsável: nenhum dado estará vazio no PEC; **a tela de correções serve só para glosas** (após o envio). O protótipo passou a ter Produção (buscar dados e gerar, sem etapa de correção) e Glosas (procurar o registro, alterar qualquer campo, gerar de novo; o PEC não muda). A ficha de glosa mostra **todos os campos do layout** (RAAS 45 + 9 por ação, BPA-I 39, BPA-C 9), com registros fictícios dos arquivos gerados. Pendentes: como a glosa chega, como é reapresentada, onde mostrar um erro de validação que impeça gerar, aprovação do visual, nomes na tela e navegador no lugar do tkinter.
-- Paciente sem CNS e sem CPF bloqueia a RAAS e o BPA-I. Sem CID no mês, a RAAS usa o CID mais recente do paciente na unidade, com aviso; sem CID também no histórico, bloqueia.
-- Origem do paciente na RAAS: `01` (demanda espontânea) para todos, em `raas.origem_padrao`. Códigos oficiais vêm do SIGTAP (automático com `sigtap_automatico: true`; manual em `tools/atualiza_sigtap.py`) e das Portarias 719/2007 e 384/2010; não contar códigos em `referencia_real/`.
-- Nacionalidade: brasileira (`010`) para todos, em `nacionalidade_padrao` (BPA e RAAS), confirmado pelo responsável.
-- Foco inicial: CAPS AD II de Teresina, `config/caps_ad.yml`, só os procedimentos de `procedimentos_permitidos`. O restante vira aviso no relatório. Local da ação sempre C (`raas.local_padrao`).
-- BDSIA da RAAS: `versao_bdsia: auto` busca a última revisão da competência no FTP do DATASUS a cada execução (`core/bdsia.py`). Competência sem versão publicada é erro bloqueante.
-- CNES: `conferir_cnes: true` cruza profissional, CBO e serviço com a última base salva (`core/cnes.py`), só com avisos. A base vem do FTP oficial por `tools/atualiza_cnes.py`, uma vez por mês (cerca de 15 minutos). `dados/cnes/` guarda CNS e CBOs e fica fora do Git. Não usar os endpoints internos do site do CNES.
-- Tela do sistema (visual aprovado em 27/11/2026; substituiu a janela tkinter): `Abrir sistema.bat` ou `python -m interface`. Servidor local só em 127.0.0.1 com senha por abertura (`interface/servidor.py`), lógica em `servico.py` (Produção) e `glosas_tela.py` (Glosas), páginas em `interface/web/`; só usa os comandos de RAAS, BPA e CNES. Autorizado: nome do usuário nas telas (só na tela) e correções guardadas apenas neste computador, fora do Git.
-- Correções de glosa: `core/glosas.py`, em `dados/complementos/glosas_<cnes>_<competência>.json`; aplicadas em toda geração do mês (tela e terminal), com o valor corrigido conferido de novo. Bloqueiam a geração se o PEC passar a ter outro valor ou o registro sumir. Origem da RAAS travada em 01; quadro 05 = "Hospital Dia". CNS ou CPF de quem não tem nenhum no PEC é digitado na ficha e guardado em `dados/complementos/<cnes>.json`: vale em todos os meses, com prioridade do PEC (confirmado em 27/11/2026). Correção de documento que existe no PEC vale só para o mês da glosa.
-- Ainda sem preencher na ficha: nome do profissional e descrição do CID (o sistema não extrai nem guarda esses nomes).
-- O SIGTAP é sempre a referência para código, nome e instrumento de procedimento, acima de listas ou textos externos.
-- Glosas (27/11/2026): o faturamento informa os erros a corrigir. Um erro reprova o arquivo de produção inteiro; depois da correção, **toda a produção do mês é gerada e enviada de novo**. A correção na tela vale para o arquivo (precisa ficar guardada e ser aplicada em toda geração do mês); o PEC não muda.
-- Fichas da tela de glosas seguem os formulários oficiais anexados pelo responsável (RAAS 2 páginas, BPA-I, BPA-C; os do BPA também estão na pasta do BPA-Mag). Campos do layout que o formulário não tem (CPF, e-mail e bairro na RAAS etc.) ficam num quadro à parte. Divergência: o formulário da RAAS diz "Hospital Geral" na origem e o layout de 08/2026 diz 05 "Hospital Dia" (confirmar com o faturamento). Ao implementar: `motivo_saida_por_destino` não tem o destino `02` (Atenção Básica).
-- `RELEXP.PRN` (controle de remessa) é obrigatório junto com a produção do BPA, segundo o responsável: gravado com o arquivo PA por `bpa/relexp.py`, no formato do BPA-Mag 05.00, com uma linha identificando que não saiu do BPA-Mag. "Versao banco" vem de `bpa.versao_bdsia`; sem versão publicada fica em branco, sem bloquear.
-- Protocolo da RAAS (`AAxxxxxx_PROTOCOLO.mmm`): gravado com o arquivo por `raas/protocolo.py`, no formato do RAAS3 03.00 (o campo "NOME" traz o caminho do próprio protocolo), com a linha que identifica que não saiu do RAAS3.
+| Para | Comando |
+|---|---|
+| Instalar ou atualizar o ambiente | `Instalar sistema.bat` (desenvolvimento: [CONTRIBUTING.md](CONTRIBUTING.md#ambiente)) |
+| Ver os comandos do sistema | `.venv\Scripts\python -m pec_bpa_raas --help` |
+| Testes | `.venv\Scripts\python -m pytest` |
+| Lint | `.venv\Scripts\ruff check src tests tools` |
+| Segurança (LGPD) | `.venv\Scripts\python tools\verifica_seguranca.py --todos` |
+| Banco simulado (porta 55432; some entre sessões) | [docs/operacao/banco_simulado.md](docs/operacao/banco_simulado.md) |
 
-# Situação em 09/11/2026 (atualizar a cada sessão)
+## Mapa rápido
 
-- **27/11/2026:** o responsável importou o BPA fictício de 11/2026 no BPA-Mag e exportou: saiu só o cabeçalho, sem produção (causa não identificada; os nomes fictícios aparecem na `BPAMAG.GDB` e o relatório veio com "Versao banco" em branco, possível falta do BDSIA 202611a no BPA-Mag). Gerado de novo o `PA378803.NOV` (idêntico ao de 25/11: 14 linhas BPA-C, 12 BPA-I, 5 folhas, controle 1171) com o `RELEXP.PRN`; nova importação e exportação (em `D:\`) saíram iguais à primeira, só o cabeçalho. Pelo manual do BPA-Mag: importar o kit pelo menu Operação > Importar Tabelas Nacionais do KIT SIA (pasta de nome curto), o rodapé deve mostrar a versão (`202611a`), consistência é obrigatória antes de exportar e registro com crítica não é exportado. Aguardando o relatório de consistência. O `docs/Layout_Exportacao_BPA.pdf` é idêntico ao que vem instalado no BPA-Mag 05.00.
-- **27/11/2026, exportação do RAAS3 em `D:\raas`** (competência 10/2026; tem dados reais, só estrutura): 188 pacientes, sendo 7 dos 10 fictícios **misturados na base do RAAS3 com 181 que não são de teste**; não enviar à FMS sem remover. Os 29 atendimentos dos 7 voltaram idênticos. Faltam os 3 fictícios do cenário com alta, encaminhamento e óbito (o responsável confirmou que os dados são de uma importação antiga, sem erro na tela; o arquivo atual ainda não foi testado no RAAS3). A admissão de 2 voltou como a data do 1º atendimento: o arquivo tinha ação anterior à admissão, corrigido no mesmo dia (a RAAS fictícia de 10/2026 foi gerada de novo, com protocolo; só mudaram essas 2 admissões). O RAAS3 marcou "sem CPF" = S no paciente só com CNS (o nosso: N).
+- `src/pec_bpa_raas/`: `core/` (layout, validação, relatório, banco, SIGTAP, CNES, BDSIA, glosas), `raas/`, `bpa/`, `interface/` (tela), `ferramentas/`, `sql/` (uma consulta por arquivo), `layouts/` (YAML gerado). Detalhes: [docs/arquitetura.md](docs/arquitetura.md).
+- `config/` (unidades), `dados/` (SIGTAP e BDSIA versionados; `cnes/` e `complementos/` fora do Git), `saida/` e `referencia_real/` (fora do Git), `tests/`, `tools/`, `db_simulado/`, `docs/`.
 
-- **16/11/2026: o responsável confirmou que os arquivos gerados no formato novo são compatíveis com o RAAS3 e o BPA-Mag** (RAAS de teste 10/2026 e BPA de teste 11/2026, com dados fictícios). Isso encerra as dúvidas de formato abaixo (cabeçalhos, município, caráter, controle com CPF), que ficam como histórico. Próxima fase: refazer e ajustar pontos dos sistemas, a pedido do responsável.
+## Ao fim de cada sessão
 
-- **Teste no BPA-Mag:** o arquivo de teste `saida/caps_ad/202611/PA378803.NOV` passou da leitura do cabeçalho e da competência, mas a importação parou com erro do próprio BPA-Mag: `Column unknown PRD_SEM_CPF` na tabela `S_PRD_TEMP`. Esse campo entrou na versão 05.00 (07/07/2026, obrigatória); provável programa e base local em versões diferentes. **Aguardando o responsável informar a versão do BPA-Mag** e atualizar (com backup, de preferência em outro computador). Não alterar o arquivo para contornar nem mexer na base do BPA-Mag.
-- **RAAS de teste:** `saida/caps_ad/202610/AA378803.OUT` gerado em 10/11/2026 (10 pacientes fictícios, 39 ações, BDSIA 202610a), importado no RAAS3 03.00 em 10/11/2026: cabeçalho lido certo, depois "ERRO AO LER A LINHA: 2" (primeira linha 15). Suspeitas: o layout de abril/2025 instalado com o RAAS antigo tem linha 15 com 408 posições (sem `ras_pct_sem_cpf_rgc`), e o RAAS3 diz importar arquivos da versão 02.35; e `ras_carate` em branco (nos reais antigos sempre preenchido). Variações A (408), B (caráter 01) e C (as duas) em `saida/caps_ad/202610/diagnostico/`: o erro persistiu. Os textos do `C:\Datasus\RAAS3\RAAS3.exe` mostram que a importação grava `ST_PACIENTE_SEM_CPF_REGCIVIL` e `CO_CARATER_ATENDIMENTO`, e que há um menu LAYOUT no RAAS3. O RAAS antigo 02.35 não funciona nesta máquina. Nova suspeita: município do paciente com 7 dígitos (os reais antigos têm 6 + espaço, e o RAAS3 grava `CO_MUNICIPIO` de tamanho fixo e busca a UF em `TB_MUNICIPIO` do KitSIA). Variações D (município 6 + espaço) e E (D + caráter 01) aguardando teste. **Incidente em 10/11/2026:** o responsável renomeou o backup antigo `.GBK` para `.FBK` e o restaurou no RAAS3, que passou a falhar no login (`Table unknown TB_USUARIO`/`TB_GESTOR`). Em `C:\Datasus\RAAS3\BANCO`, `BDRAAS.FDB` (185 MB) virou o banco antigo, com dados reais, e o banco do RAAS3 ficou em `BDRAAS20261110.FDB` (2,6 MB); há backup em `C:\Datasus\RAAS3\BACKUP`. Correção indicada, com o RAAS3 fechado: renomear `BDRAAS.FDB` para `BDRAAS_ANTIGO_NAO_USAR.FDB` (sem apagar) e `BDRAAS20261110.FDB` para `BDRAAS.FDB`. Não confirmado se foi feito. Risco a observar: o RAAS3 procura paciente por `NU_CNS = ... OR NU_CPF = ...`; com CNS zerado, pacientes por CPF podem ser confundidos entre si. Se nada resolver: atendimento fictício exportado pelo RAAS3 ou a tela LAYOUT dele. Novembro bloqueado até o DATASUS publicar o BDSIA de 11/2026 (decisão: não contornar).
-- **Arquivo real exportado pelo RAAS 02.35** (`C:\Users\otavi\Downloads\AACAPSAD.OUT`, competência 10/2026, dados reais: analisar só estrutura, nunca copiar para o projeto). Achados: cabeçalho de 146 posições (não 159) e `cbc_lin` = pacientes + 1; destino "FUNDACAO MUNICIPAL DE SAUDE" com indicador `M` (o `caps_ad.yml` está com Secretaria Estadual e `E`); linha 15 com 408 posições; município com 6 dígitos + espaço; caráter `01` em todos; prontuário preenchido; todos os pacientes por CPF com CNS zerado; `RAS` na linha 15 e brancos na linha 16 como origem; sem acentos. As 4 posições reservadas depois do CPF (linhas 15 e 16) trazem um código interno do RAAS, que não está no layout público: **não reproduzir**; arquivo de sistema externo deixa em branco, como manda o layout. O controle do cabeçalho não fecha com nenhuma soma das colunas públicas. `AACAPSAD_ERRO.OUT` parece ser a lista do RAAS3 com 2 atendimentos desse arquivo que não importaram (tem documentos de pacientes: não exibir). Variação F (formato 02.35 com o reservado em branco) em `saida/caps_ad/202610/diagnostico/`, aguardando teste.
-- **Arquivo exportado pelo RAAS3 03.00** (`C:\Users\otavi\Documents\AATESTE0` e protocolo `AATES_PROTOCOLOTE0`, 16/11/2026: os dados reais acima reimportados e exportados com gestor de teste; analisar só estrutura). Formato atual: cabeçalho de **146** posições com `cbc_lin` = pacientes; linha 15 com **409** (com `ras_pct_sem_cpf_rgc`), como o PDF atual; linha 16 com 112 e `RAS` como origem; município 6 dígitos + espaço; caráter `01`; código interno do RAAS nas posições reservadas (não reproduzir). O controle do cabeçalho também não segue a fórmula pública com os campos visíveis. Diferença principal para o nosso: cabeçalho 159 → 146. Variação G (formato 03.00, reservado em branco) em `saida/caps_ad/202610/diagnostico/G_formato_raas3_0300/`, aguardando teste; se importar, aplicar no gerador: `layout_overrides.raas."01".tamanho_total: 146`, município com 6 dígitos e caráter `01` em configuração.
-- **Referências oficiais em `C:\Users\otavi\Downloads\arquivos produção\`** (dados reais, só estrutura; os arquivos de Downloads e Documents foram movidos para cá): pasta `0235` (RAAS 02.35 `AACAPSAD.OUT` + protocolo; **BPA-Mag 05.00** `PACAPSAD.OUT` + `RELEXP.PRN`, produção real de 10/2026) e pasta `300` (RAAS3 03.00 `AATESTE0` + protocolo). Comparação RAAS 02.35 × 03.00 com os mesmos 181 pacientes: muda só a linha 15 ganhar o "sem CPF" (`N`), a origem da linha 16 (brancos → `RAS`), `cbc_lin` (pacientes + 1 → pacientes) e o BDSIA em maiúscula (`202610A`); os 2 atendimentos recusados pelo RAAS3 eram o mesmo CPF em duas linhas 15. BPA-Mag 05.00: cabeçalho de **128** posições com versão `D05.00` (os BPA de 2020/2021 também têm 128 e `D02.9x`); `cbc_lin` = linhas + 1; `cbc_flh` conta folhas por profissional no BPA-I (o nosso conta números de folha, a corrigir); controle público confere; confirma BPA-C para 0301080259, 0301080267 e 0301080305, BPA-I para 0301080232, idade `000`, caráter `01`, CPF com CNS em branco, INE em branco, 115/002, nacionalidade `010`, origem `BPA`. Destino nos dois sistemas reais: FUNDACAO MUNICIPAL DE SAUDE, `M`; órgão "CENTRO DE ATENCAO PSICOSSOCIAL". Mudanças aplicadas em 16/11/2026 (ver decisões acima). Dados fictícios do cenário de importação passaram a ter nomes completos ("TESTE MARIA SILVA") e todos os campos de cadastro preenchidos com TESTE. Nova RAAS de teste `saida/caps_ad/202610/AA378803.OUT` (BDSIA 202610B, revisão nova do DATASUS; o RAAS3 de teste tem o KitSIA 202610A) e novo BPA `saida/caps_ad/202611/PA378803.NOV`, aguardando importação. As variações A a G de `diagnostico/` ficaram obsoletas.
-- O sistema grava arquivo mesmo com zero atendimentos (só cabeçalho), sem aviso; oferecer bloqueio ou aviso se o responsável quiser.
-- Controle da RAAS com CPF: o PDF manda somar o CNS; paciente por CPF soma 0. Não há regra publicada (pesquisado no FTP e nas notas do DATASUS); só o RAAS3 confirma (`docs/teste_importacao.md`, item 16).
-- Ambiente: `.venv` do projeto criado em 09/11/2026 (Python 3.12). O Controle Inteligente de Aplicativos do Windows bloqueou o `psycopg` uma vez e liberou ao repetir.
-- O banco simulado desta máquina roda num PostgreSQL de pasta temporária do Claude (porta 55432), que some ou se danifica entre sessões; se faltar, recriar pelo `db_simulado/` e por `tools/popula_banco_ficticio.py` (com `--importacao caps_ad` para o cenário de novembro). Em 25/11/2026 a limpeza apagou as DLLs do `pgvenv` e os dados do `pgdata`: foi preciso recriar o venv com `pip install pgserver`, rodar `initdb` e refazer o banco.
-- Dicionário de dados para apresentar à chefia: documento no Claude Docs "Dicionário de dados: BPA e RAAS a partir do PEC" (https://claude.ai/artifact/KdJRBkFCVdA8yhL2TqqaUJ). Atualizar se regras mudarem.
-- Ideias oferecidas e não decididas: aviso no relatório quando paciente do CAPS AD sair como não usuário de drogas.
-- Repositório no GitHub (privado, recomendado): https://github.com/otaviofranca/pec-bpa-raas, branch `main`, enviado em 11/11/2026. Commit e push só quando o responsável pedir. Antes de cada envio, conferir que `.env`, `referencia_real/`, `saida/`, `dados/cnes/` e `dados/complementos/` continuam fora do Git.
-
-=== FIM ===
-
----
-
-## Antes de colar — checklist rápido (para você)
-
-1. Na pasta do projeto: `docs/` com os 3 PDFs (BPA, RAAS, leia-me RAAS) e `referencia_real/` com a PRODUÇÃO (extrair o .rar). Copie também o `gerar_raas.py`.
-2. Crie o `.gitignore` **antes** do primeiro commit (o próprio Claude fará, mas confira): `referencia_real/`, `saida/`, `.env`.
-3. Peça à TI da FMS: (a) autorização formal de acesso ao banco do PEC do CAPS; (b) um usuário PostgreSQL só de leitura; (c) idealmente uma cópia/réplica; (d) a versão do PEC instalada.
-4. Defina com a FMS: quais procedimentos vão em BPA-C e quais em BPA-I, e quem recebe o arquivo (destino M/E no cabeçalho).
-5. Não cole dados reais de pacientes no chat do Claude; para dúvidas, descreva a estrutura.
+- Atualize [docs/situacao.md](docs/situacao.md): quadro "Agora" e uma entrada no diário.
+- Decisão nova ou alterada: [docs/decisoes.md](docs/decisoes.md). Pergunta à FMS: [docs/pendencias_fms.md](docs/pendencias_fms.md). Mudança visível: [CHANGELOG.md](CHANGELOG.md), em "Não lançado".
+- Se uma regra de preenchimento mudar, avise que o dicionário de dados no Claude Docs também precisa ser atualizado (D72).

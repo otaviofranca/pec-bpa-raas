@@ -2,6 +2,8 @@
 
 Enquanto não houver resposta, o sistema **não preenche valor por conta própria**. Campo obrigatório sem dado é erro bloqueante.
 
+Perguntas a levar à FMS. A decisão em vigor de cada item está em [decisoes.md](decisoes.md); o resultado dos testes de importação, em [teste_importacao.md](operacao/teste_importacao.md). Item resolvido fica marcado aqui, sem ser apagado.
+
 ## Respostas necessárias
 
 ### 1. Autorização (`ras_autorizacao`, RAAS linha 15, posições 306–318)
@@ -42,7 +44,7 @@ Hoje: `bpa.preenche_ine`, por unidade. Com `false` (CAPS), o campo sai em branco
 |--:|---|---|
 | 4 | Origem `EXT` na RAAS linha 16, em configuração por unidade (decisão do responsável) | Se o SIA aceita `EXT` |
 | 5 | Origem `EXT` também na RAAS linha 15 e no BPA, por coerência | Reais usam `RAS` na linha 15 e `BPA` no BPA |
-| 6 | Cabeçalho RAAS com 159 posições, como no PDF, configurável | Teste de importação no RAAS3. Reais têm 144 + CR+LF |
+| 6 | ~~Cabeçalho RAAS com 159 posições, como no PDF~~ | **Resolvido em 16/11/2026:** 146 posições, como gravam o RAAS 02.35 e o RAAS3 03.00; aceito na importação de teste (D10) |
 | 7 | `ras_dtobitoalta` como AAAAMMDD | PDF escreve "AAMMDD", mas o campo tem 8 posições |
 | 7a | Origem `01` (demanda espontânea) para todos os pacientes (decisão do responsável) | Se a FMS aceita: o PEC não permite informar 02 a 06 |
 | 7c | Destino permanência (00) para todos, mesmo com alta ou encaminhamento; só o óbito muda (decisão do responsável) | Se a FMS aceita |
@@ -60,8 +62,8 @@ Hoje: `bpa.preenche_ine`, por unidade. Com `false` (CAPS), o campo sai em branco
 | 10b | BPA-C e BPA-I no mesmo arquivo | Arquivos reais nunca misturam os dois. O layout permite. Testar no BPA-Mag, inclusive o total de folhas do cabeçalho |
 | 11 | Destino do arquivo | Resolvido em 16/11/2026: FUNDACAO MUNICIPAL DE SAUDE, indicador M, como nas remessas reais de 10/2026 do BPA-Mag e do RAAS |
 | 12 | Nacionalidade | Resolvido pelo responsável: brasileira (`10`, com zero à esquerda para completar 3 posições: `010`) para todos. Paciente estrangeiro também sai como brasileiro |
-| 13 | Regras para dados da RAAS sem coluna no PEC | A unidade não fará digitação por paciente, exceto CNS ou CPF de quem não tem nenhum dos dois no PEC. Aprovar as regras marcadas como REGRA em `mapeamento_raas.md`: início da validade, motivo de saída, origem, destino, drogas por CID, cobertura de ESF. Sem fonte no PEC: destino 02 |
+| 13 | Regras para dados da RAAS sem coluna no PEC | A unidade não fará digitação por paciente, exceto CNS ou CPF de quem não tem nenhum dos dois no PEC. Aprovar as regras marcadas como REGRA em [mapeamento_raas.md](especificacao/mapeamento_raas.md): início da validade, motivo de saída, origem, destino, drogas por CID, cobertura de ESF. Sem fonte no PEC: destino 02 |
 | 14 | Local da ação | No CAPS AD, sempre C (CAPS), decisão do responsável, inclusive em atendimento domiciliar e promoção de contratualidade no território. Confirmar se a FMS aceita |
 | 15 | CID principal | Na RAAS, o mais recente da competência entre os aceitos pelo SIGTAP para os procedimentos do paciente. Sem CID no mês (quem foi só a grupos, por exemplo), o mais recente do paciente na unidade, com aviso no relatório. Confirmar se a FMS adota outra regra |
 | 17 | Procedimento com código CDS | Se há conversão oficial para SIGTAP |
-| 18 | CPF como identificador | CPF válido tem prioridade sobre o CNS, decisão do responsável. O PDF da RAAS soma o CNS no campo de controle: paciente identificado por CPF soma 0 nessa parcela. Confirmar no RAAS3 |
+| 18 | CPF como identificador | CPF válido tem prioridade sobre o CNS, decisão do responsável. O PDF da RAAS soma o CNS no campo de controle: paciente identificado por CPF soma 0 nessa parcela. Aceito na importação de teste do RAAS3 em 16/11/2026 (D19); falta a FMS confirmar que aceita CPF sem CNS |

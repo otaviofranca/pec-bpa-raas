@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Gera layouts/bpa.yml e layouts/raas.yml a partir de docs/layout_*.md.
+"""Gera src/pec_bpa_raas/layouts/{bpa,raas}.yml a partir de docs/especificacao/layout_*.md.
 
-As tabelas .md foram transcritas dos PDFs oficiais e têm as posições conferidas.
+As tabelas .md foram transcritas dos PDFs oficiais (docs/oficiais/) e têm as posições conferidas.
 Aqui ficam só as regras que os PDFs descrevem em texto livre: domínios e
-exceções de preenchimento.
+exceções de preenchimento. tests/test_layout.py confere que os YAML estão em dia.
 
 Uso: python tools/gera_specs.py
 """
-import pathlib
 import re
 
 import yaml
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
+from pec_bpa_raas import caminhos
+
+PASTA_ESPECIFICACAO = caminhos.RAIZ / "docs" / "especificacao"
 ORG_BPA = ["BPA", "PNI", "SIE", "SIB", "MIN", "PAC", "SCL", "EXT"]
 SIM_NAO = ["S", "N"]
 
@@ -121,7 +122,7 @@ def complementa(campo):
 
 def gera(sistema, origem, regras):
     linhas = {}
-    for secao, c in linhas_de_tabela(RAIZ / "docs" / origem):
+    for secao, c in linhas_de_tabela(PASTA_ESPECIFICACAO / origem):
         campo, formato = campo_base(c, secao, sistema)
         if eh_fim_de_linha(campo):
             campo["tipo"] = "CRLF"
@@ -134,7 +135,7 @@ def gera(sistema, origem, regras):
         repetidos = {n for n in nomes if nomes.count(n) > 1}
         if repetidos:
             raise SystemExit(f"{sistema} linha {secao}: nomes repetidos {repetidos}")
-    return {"layout": sistema, "fonte": f"docs/{origem}", "linhas": linhas}
+    return {"layout": sistema, "fonte": f"docs/especificacao/{origem}", "linhas": linhas}
 
 
 def gera_todos():
@@ -143,13 +144,13 @@ def gera_todos():
 
 
 def main():
-    destino = RAIZ / "layouts"
+    destino = caminhos.PASTA_LAYOUTS
     destino.mkdir(exist_ok=True)
     for sistema, dados in gera_todos().items():
         texto = "# GERADO por tools/gera_specs.py. Não edite à mão.\n" + yaml.safe_dump(
             dados, sort_keys=False, allow_unicode=True)
         (destino / f"{sistema}.yml").write_text(texto, encoding="utf-8", newline="\n")
-        print(f"OK: layouts/{sistema}.yml")
+        print(f"OK: {(destino / f'{sistema}.yml').relative_to(caminhos.RAIZ)}")
 
 
 if __name__ == "__main__":

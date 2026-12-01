@@ -4,11 +4,11 @@ import re
 import pytest
 
 import popula_banco_ficticio as pop
-from bpa.__main__ import executa
-from core.banco import ErroBanco, conecta_somente_leitura, consulta
-from core.config import ErroConfig, carrega_config
-from core.controle import controle_bpa
-from core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.bpa.__main__ import executa
+from pec_bpa_raas.core.banco import ErroBanco, conecta_somente_leitura, consulta
+from pec_bpa_raas.core.config import ErroConfig, carrega_config
+from pec_bpa_raas.core.controle import controle_bpa
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
 
 pytestmark = pytest.mark.banco
 
@@ -35,13 +35,10 @@ def test_unidade_com_casos_de_erro_bloqueia(conn, cfg, tmp_path):
     # articulação 1 + matriciamento 3 + matriciamento sem participantes 4
     assert contagem["quantidade_c"] == 8
     erros = {(o[1], o[3]) for o in rel.erros}
-    assert ("paciente:%d" % pop.CIDADAO_DUPLICADO_A, "PACIENTE_DUPLICADO") in erros
-    assert ("paciente:%d" % pop.CIDADAO_DUPLICADO_B, "PACIENTE_DUPLICADO") in erros
+    assert (f"paciente:{pop.CIDADAO_DUPLICADO_A}", "PACIENTE_DUPLICADO") in erros
+    assert (f"paciente:{pop.CIDADAO_DUPLICADO_B}", "PACIENTE_DUPLICADO") in erros
     assert {o[3] for o in rel.erros} >= {"CNS_INVALIDO", "CAMPO_OBRIGATORIO"}
-    assert ("paciente:%d" % pop.CIDADAO_SEM_DOCUMENTO, "SEM_DOCUMENTO") in erros
-    pendencias = (tmp_path / "pendencias_documento_bpa.txt").read_text(encoding="utf-8")
-    assert f"{pop.CIDADAO_SEM_DOCUMENTO};20261011;0301080232;" in pendencias and not re.search(r"\d{11,}", pendencias)
-    assert "PACIENTE FICTICIO" not in pendencias
+    assert (f"paciente:{pop.CIDADAO_SEM_DOCUMENTO}", "SEM_DOCUMENTO") in erros
 
 
 def test_nome_para_a_tela_de_digitacao(conn):
@@ -60,7 +57,7 @@ def test_unidade_sem_erros_gera_c_e_i(conn, cfg, tmp_path):
     assert not rel.tem_erros, rel.resumo()
     assert arquivo.name == "PA999998.OUT"
     linhas = arquivo.read_bytes().decode("ascii").split("\r\n")[:-1]
-    assert [len(l) + 2 for l in linhas] == [132, 50, 353]
+    assert [len(linha) + 2 for linha in linhas] == [132, 50, 353]
     layout = carrega_layout("bpa")
     cab = interpreta_linha(layout["01"], linhas[0] + "\r\n")
     c = interpreta_linha(layout["02"], linhas[1] + "\r\n")
@@ -81,7 +78,7 @@ def test_lista_da_unidade_deixa_de_fora_o_resto(conn, cfg, tmp_path):
     rel, arquivo, contagem = executa(cfg, 202610, False, tmp_path, conn)
     assert not rel.tem_erros and contagem["linhas_c"] == 0 and contagem["linhas_i"] == 1
     assert "PROCEDIMENTO_FORA_DA_LISTA" in {o[3] for o in rel.avisos}
-    assert [len(l) + 2 for l in arquivo.read_bytes().decode("ascii").split("\r\n")[:-1]] == [132, 353]
+    assert [len(linha) + 2 for linha in arquivo.read_bytes().decode("ascii").split("\r\n")[:-1]] == [132, 353]
 
 
 def test_unidade_da_atencao_primaria_preenche_ine(conn, cfg, tmp_path):

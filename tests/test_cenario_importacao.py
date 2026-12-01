@@ -15,7 +15,7 @@ def test_chaves_nao_se_repetem():
     m = _massa()
     for tabela, chave in (("tb_cidadao", "co_seq_cidadao"), ("tb_fat_cidadao_pec", "co_seq_fat_cidadao_pec"),
                           ("tb_dim_procedimento", "co_seq_dim_procedimento"), ("tb_dim_cid", "co_seq_dim_cid")):
-        valores = [l[chave] for l in m.tabelas[tabela]]
+        valores = [linha[chave] for linha in m.tabelas[tabela]]
         assert len(valores) == len(set(valores)), tabela
 
 
@@ -53,5 +53,5 @@ def test_atendimentos_em_dias_uteis_sem_data_futura():
 def test_producao_fica_so_na_unidade_do_teste():
     m = _massa()
     for tabela, coluna in (("tb_fat_proced_atend", "co_dim_unidade_saude"), ("tb_fat_atividade_coletiva", "co_dim_unidade_saude")):
-        datas_nov = [l for l in m.tabelas[tabela] if l["co_dim_tempo"] // 100 == 202611]
-        assert datas_nov and all(l[coluna] == pop.UNIDADE_IMPORTACAO for l in datas_nov)
+        datas_nov = [linha for linha in m.tabelas[tabela] if linha["co_dim_tempo"] // 100 == 202611]
+        assert datas_nov and all(linha[coluna] == pop.UNIDADE_IMPORTACAO for linha in datas_nov)

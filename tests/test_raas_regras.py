@@ -3,13 +3,13 @@ import datetime as dt
 
 import pytest
 
-from core.config import ErroConfig
-from core.controle import controle_raas
-from core.layout import carrega_layout, interpreta_linha
-from core.relatorio import Relatorio
+from pec_bpa_raas.core.config import ErroConfig
+from pec_bpa_raas.core.controle import controle_raas
+from pec_bpa_raas.core.layout import carrega_layout, interpreta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
+from pec_bpa_raas.raas import gerador, regras
+from pec_bpa_raas.raas.__main__ import valida_config_raas
 from popula_banco_ficticio import cns_ficticio, cpf_ficticio
-from raas import gerador, regras
-from raas.__main__ import valida_config_raas
 
 
 @pytest.mark.parametrize("cids,cad,cond,esperado", [
@@ -228,7 +228,7 @@ def monta(dados, layout=None):
 def test_remessa_valida_tem_tamanhos_e_controle_corretos():
     linhas, contagem, rel, layout = monta(dados_base())
     assert not rel.tem_erros
-    assert [len(l) for l in linhas] == [159, 409, 112]
+    assert [len(linha) for linha in linhas] == [159, 409, 112]
     cab = interpreta_linha(layout["01"], linhas[0])
     pac = interpreta_linha(layout["15"], linhas[1])
     acao = interpreta_linha(layout["16"], linhas[2])

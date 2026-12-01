@@ -1,11 +1,10 @@
 """Somente dados fictícios."""
 import pytest
-
-import gera_specs
 import yaml
 
-from core.layout import PASTA_LAYOUTS, Campo, ErroLayout, carrega_layout, formata_campo, interpreta_linha, monta_linha
-from core.relatorio import Relatorio
+import gera_specs
+from pec_bpa_raas.core.layout import PASTA_LAYOUTS, Campo, ErroLayout, carrega_layout, formata_campo, interpreta_linha, monta_linha
+from pec_bpa_raas.core.relatorio import Relatorio
 
 
 @pytest.fixture

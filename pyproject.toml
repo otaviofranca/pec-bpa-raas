@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pec-bpa-raas"
+dynamic = ["version"]
+description = "Gera os arquivos BPA e RAAS-PSI do DATASUS a partir da produção registrada no PEC e-SUS APS."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]>=3.2,<4",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "pec_bpa_raas.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pec_bpa_raas = ["sql/*.sql", "layouts/*.yml", "interface/web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tools"]
+addopts = ["-ra", "--strict-markers", "-p", "no:cacheprovider"]
+markers = [
+    "banco: exige o banco simulado em execução (pulado se indisponível)",
+]
+
+[tool.coverage.run]
+source = ["pec_bpa_raas"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "W",    # pycodestyle (avisos)
+    "F",    # pyflakes: nomes e imports não usados, erros de lógica simples
+    "I",    # ordem dos imports
+    "B",    # bugbear: armadilhas comuns
+    "UP",   # sintaxe moderna para Python 3.11
+    "BLE",  # except genérico só com justificativa (LGPD: o texto do erro pode ter dado de paciente)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/gera_doc_procedimentos.py" = ["E501"]  # parágrafos em Markdown do documento gerado

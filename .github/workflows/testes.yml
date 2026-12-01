@@ -1,0 +1,93 @@
+# Integração contínua: em todo push na main e em pull request, confere segurança (LGPD), lint e testes.
+# Os testes de banco rodam contra um PostgreSQL de serviço com o esquema SIMULADO e dados 100% fictícios.
+# Nenhum dado real existe aqui: referencia_real/, saida/ e .env nunca entram no repositório.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux, Python ${{ matrix.python }}, com banco simulado
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pec_simulado
+          POSTGRES_USER: simulado
+          POSTGRES_PASSWORD: simulado
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U simulado -d pec_simulado"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "55432"
+      PGDATABASE: pec_simulado
+      PGUSER: pec_leitura
+      PGPASSWORD: leitura_simulado
+      SIMULADO_PGHOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instala as dependências (versões fixas)
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Segurança (LGPD e segredos)
+        run: python tools/verifica_seguranca.py --todos
+      - name: Lint
+        run: ruff check src tests tools
+      - name: Banco simulado (esquema e dados fictícios)
+        env:
+          PGUSER: simulado
+          PGPASSWORD: simulado
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f db_simulado/01_schema.sql
+          psql -v ON_ERROR_STOP=1 -q -f db_simulado/02_papel_leitura.sql
+          python tools/popula_banco_ficticio.py
+      - name: Testes, com cobertura
+        run: python -m pytest --cov --cov-report=term
+
+  windows:
+    name: Windows, Python 3.12, sem banco
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instala as dependências (versões fixas)
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Testes (os de banco são pulados)
+        run: python -m pytest

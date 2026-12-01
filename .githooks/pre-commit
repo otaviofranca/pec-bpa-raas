@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bloqueia commit com dado pessoal ou segredo (LGPD). Detalhes em SECURITY.md.
+# Ativar uma vez em cada cópia do repositório:
+#   git config core.hooksPath .githooks
+export PYTHONIOENCODING=utf-8
+PY=python
+if [ -x .venv/Scripts/python.exe ]; then
+    PY=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then
+    PY=.venv/bin/python
+fi
+exec "$PY" tools/verifica_seguranca.py
