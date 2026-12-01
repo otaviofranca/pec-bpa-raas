@@ -4,6 +4,10 @@ Mudanças visíveis do sistema, da mais recente para a mais antiga. Formato base
 
 ## [Não lançado]
 
+### Mudou
+
+- README reescrito: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação organizada por público.
+
 ## [0.4.0] - 2026-12-01
 
 ### Mudou
