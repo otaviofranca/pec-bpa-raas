@@ -2,6 +2,8 @@
 
 Mapa de todos os documentos do projeto. Comece pelo [README](../README.md) da raiz.
 
+A [wiki do projeto](../wiki/README.md) conta a história, explica o contexto do SUS e ensina a instalar, usar, manter e estender o sistema, com tutoriais, FAQ, glossário e capturas de tela. Ela resume e liga os documentos desta pasta, que são a fonte da verdade: em caso de divergência, valem os documentos de `docs/`.
+
 ## Para quem usa o sistema
 
 | Para | Documento |

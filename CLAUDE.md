@@ -41,9 +41,11 @@ Situação atual e próximos passos: [docs/situacao.md](docs/situacao.md). Decis
 
 - `src/pec_bpa_raas/`: `core/` (layout, validação, relatório, banco, SIGTAP, CNES, BDSIA, glosas), `raas/`, `bpa/`, `interface/` (tela), `ferramentas/`, `sql/` (uma consulta por arquivo), `layouts/` (YAML gerado). Detalhes: [docs/arquitetura.md](docs/arquitetura.md).
 - `config/` (unidades), `dados/` (SIGTAP e BDSIA versionados; `cnes/` e `complementos/` fora do Git), `saida/` e `referencia_real/` (fora do Git), `tests/`, `tools/`, `db_simulado/`, `docs/`.
+- `wiki/`: wiki do projeto (história, contexto do SUS, tutoriais, FAQ). Explica e resume; em divergência, vale `docs/`. Índice e ordem da navegação em `wiki/_Sidebar.md`.
 
 ## Ao fim de cada sessão
 
 - Atualize [docs/situacao.md](docs/situacao.md): quadro "Agora" e uma entrada no diário.
 - Decisão nova ou alterada: [docs/decisoes.md](docs/decisoes.md). Pergunta à FMS: [docs/pendencias_fms.md](docs/pendencias_fms.md). Mudança visível: [CHANGELOG.md](CHANGELOG.md), em "Não lançado".
 - Se uma regra de preenchimento mudar, avise que o dicionário de dados no Claude Docs também precisa ser atualizado (D72).
+- Se a mudança afetar o que a wiki descreve, atualize a página em `wiki/`; se criou, renomeou ou mudou o título de uma página, rode `python tools/gera_navegacao_wiki.py`. Capturas de tela só com o banco simulado.

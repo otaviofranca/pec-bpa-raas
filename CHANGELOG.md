@@ -4,6 +4,12 @@ Mudanças visíveis do sistema, da mais recente para a mais antiga. Formato base
 
 ## [Não lançado]
 
+### Adicionado
+
+- Wiki do projeto em `wiki/`: 72 páginas em 9 seções (projeto, contexto do SUS, instalação, uso, técnico, API local, desenvolvimento, operação e comunidade), com a história completa, capturas de tela feitas com o banco simulado e exemplos reais de comandos e da API.
+- `tools/gera_navegacao_wiki.py`: rodapé de navegação das páginas da wiki, gerado do índice `wiki/_Sidebar.md`.
+- `tests/test_documentacao.py`: confere os links e as âncoras de toda a documentação e da wiki, o índice da wiki e a navegação.
+
 ### Mudou
 
 - README reescrito: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação organizada por público.

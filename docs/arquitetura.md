@@ -48,6 +48,7 @@ A tela e a linha de comando chamam a mesma função `executa()` de cada sistema.
 ├── tests/                   Testes automatizados (pytest)
 ├── tools/                   Ferramentas de desenvolvimento e verificação de segurança
 ├── docs/                    Documentação (índice em docs/README.md)
+├── wiki/                    Wiki do projeto (início em wiki/README.md; índice e navegação em wiki/_Sidebar.md)
 ├── .github/                 CI (testes, lint, segurança) e Dependabot
 ├── .githooks/pre-commit     Bloqueia commit com dado pessoal ou segredo
 ├── saida/                   Arquivos gerados (fora do Git)
@@ -148,6 +149,7 @@ As tabelas posição a posição de [especificacao/layout_bpa.md](especificacao/
 | Ponta a ponta no banco simulado | `test_*_simulado.py`, parte de `test_painel.py` | Banco simulado (marca `banco`; pulados sem ele) |
 | Ida e volta com arquivos reais | `test_referencia_real.py` | `referencia_real/` (pulados sem ela; só contagens) |
 | Segurança do repositório | `test_verifica_seguranca.py` | Git |
+| Documentação e wiki | `test_documentacao.py` (links, âncoras, índice e navegação da wiki) | Nada |
 
 ## Limitações conhecidas
 
