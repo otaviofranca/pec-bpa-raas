@@ -1,6 +1,6 @@
 # Fluxo de Git
 
-O repositório é privado, no GitHub, com a `main` como ramo principal. Toda mudança entra por **ramo e pull request**, com a CI verde.
+O repositório é público, no GitHub, com a `main` como ramo principal. Toda mudança entra por **ramo e pull request**, com a CI verde.
 
 ## O fluxo
 
@@ -20,7 +20,7 @@ flowchart LR
 
 - Sempre a partir da `main` atualizada: `git switch main`, `git pull`, `git switch -c tipo/descricao`.
 - Nome com o tipo na frente e a descrição curta, em minúsculas, com hífen: `correcao/folhas-bpa`, `docs/melhora-readme`, `refatoracao/organizacao-do-projeto`.
-- Depois do merge, o ramo é apagado (local e, no GitHub, pelo botão do pull request).
+- Depois do merge, o ramo é apagado: no GitHub, automaticamente (opção ligada em 02/12/2026); no local, com `git branch -d`.
 
 ## Commits
 
@@ -72,22 +72,24 @@ Regras:
 - Versionamento semântico, em `0.x` enquanto o sistema não estiver em uso real.
 - A versão fica só em `src/pec_bpa_raas/__init__.py`; o `pyproject.toml` lê de lá.
 - **Para lançar:** mova o "Não lançado" do CHANGELOG para a nova versão, com a data, atualize `__version__` e crie a marca `vX.Y.Z` no Git.
-- Até 01/12/2026, nenhuma marca foi criada; a versão atual é a 0.4.0 ([Notas de versão](../9_comunidade/notas_de_versao.md)).
+- A primeira marca é a `v0.4.0`, criada em 02/12/2026 no merge do pull request #1 ([Notas de versão](../9_comunidade/notas_de_versao.md)).
 
 ## Histórico até aqui
 
 | Commit | Data | Mensagem |
 |---|---|---|
-| `68f1baf` | 09/11/2026 | Sistemas PEC para BPA e RAAS-PSI |
-| `bc8fb33` | 11/11/2026 | CID do histórico, CPF primeiro, digitação de CNS/CPF e cenário de importação |
-| `482774e` | 11/11/2026 | Registra o repositório do GitHub no CLAUDE.md |
-| `3bb9597` | 01/12/2026 | funcionalidade: adiciona tela no navegador, glosas, RELEXP e protocolo |
-| `fe389fb` | 01/12/2026 | refatoracao: reorganiza o projeto (pacote, segurança, CI e documentação) |
-| `a93fcf6` | 01/12/2026 | Merge do pull request #1 |
-| `a50a207` | 01/12/2026 | docs: reescreve o README com fluxo, conferências e guia por público |
-| `ea3c62b` | 01/12/2026 | Merge do pull request #2 |
+| `5e8e38b` | 09/11/2026 | Sistemas PEC para BPA e RAAS-PSI |
+| `cf19650` | 11/11/2026 | CID do histórico, CPF primeiro, digitação de CNS/CPF e cenário de importação |
+| `f48b665` | 11/11/2026 | Registra o repositório do GitHub no CLAUDE.md |
+| `1662c51` | 01/12/2026 | funcionalidade: adiciona tela no navegador, glosas, RELEXP e protocolo |
+| `9c32847` | 01/12/2026 | refatoracao: reorganiza o projeto (pacote, segurança, CI e documentação) |
+| `7064366` | 01/12/2026 | Merge do pull request #1 |
+| `6dd21e7` | 01/12/2026 | docs: reescreve o README com fluxo, conferências e guia por público |
+| `511541c` | 01/12/2026 | Merge do pull request #2 |
+| `f005dc8` | 01/12/2026 | docs: cria a wiki do projeto (72 páginas, navegação e teste de links) |
+| `b189f7e` | 01/12/2026 | Merge do pull request #3 |
 
-Os três primeiros commits, de antes da regra de coautoria, ficaram como estão.
+Os três primeiros commits tinham a linha de coautoria do assistente, de antes da regra D06. Em 02/12/2026, quando o repositório ficou público, o histórico foi reescrito para tirá-la: só as mensagens mudaram, e os códigos acima já são os novos. Os pull requests #1 a #3 ainda mostram os códigos antigos.
 
 ## Leia também
 

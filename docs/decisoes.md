@@ -4,7 +4,7 @@ Decisões do responsável e escolhas de projeto, com data, situação e onde est
 
 **Situação:** *em vigor*; *em vigor, a confirmar com a FMS* (ver [pendencias_fms.md](pendencias_fms.md)); *substituída* (aponta a nova).
 
-**Datas:** "até 11/11/2026" indica decisão já registrada no primeiro envio ao GitHub (commit `482774e`), sem data exata.
+**Datas:** "até 11/11/2026" indica decisão já registrada no primeiro envio ao GitHub (commit `f48b665`), sem data exata.
 
 **Caminhos de código** são relativos a `src/pec_bpa_raas/`.
 
@@ -48,9 +48,9 @@ Decisões do responsável e escolhas de projeto, com data, situação e onde est
 - **Onde:** `config/`, `core/config.py`, [configuracao.md](operacao/configuracao.md).
 
 ### D06. Commit e push só quando o responsável pedir
-- **Data:** 11/11/2026; sem coautoria desde 01/12/2026. **Situação:** em vigor.
+- **Data:** 11/11/2026; sem coautoria desde 01/12/2026; histórico reescrito em 02/12/2026. **Situação:** em vigor.
 - Antes de cada envio, conferir que `.env`, `referencia_real/`, `saida/`, `dados/cnes/` e `dados/complementos/` continuam fora do Git. Desde 01/12/2026 isso é automático no gancho de commit e na CI (`tools/verifica_seguranca.py`).
-- O assistente de IA não aparece como coautor: commits sem linha `Co-Authored-By` e pull requests sem "Generated with" (pedido do responsável, 01/12/2026). Os três commits de 09/11 e 11/11 já enviados têm essa linha e ficaram como estão.
+- O assistente de IA não aparece como coautor: commits sem linha `Co-Authored-By` e pull requests sem "Generated with" (pedido do responsável, 01/12/2026). Os três commits de 09/11 e 11/11 que tinham essa linha foram reescritos em 02/12/2026, quando o repositório ficou público (pedido do responsável): só a mensagem mudou, e a `main` foi enviada com push forçado.
 
 ### D07. Não contornar erro dos sistemas oficiais
 - **Data:** entre 09/11 e 16/11/2026 (testes de importação). **Situação:** em vigor.

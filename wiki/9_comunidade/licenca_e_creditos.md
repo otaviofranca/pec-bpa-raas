@@ -2,9 +2,9 @@
 
 ## Licença
 
-**O projeto ainda não tem licença definida.** O repositório é privado e não traz arquivo de licença. Sem licença, valem as regras gerais de direito autoral: usar, copiar, modificar ou distribuir o código depende de autorização de quem detém os direitos.
+**O projeto ainda não tem licença definida.** O repositório é público desde 02/12/2026, mas não traz arquivo de licença. Estar público permite ler o código; sem licença, valem as regras gerais de direito autoral: usar, copiar, modificar ou distribuir o código depende de autorização de quem detém os direitos.
 
-A escolha da licença é uma **decisão pendente do responsável pelo sistema**. Ela passa a importar quando o sistema for compartilhado com outras unidades ou publicado. Alguns caminhos comuns:
+A escolha da licença é uma **decisão pendente do responsável pelo sistema**, que ficou mais urgente com o repositório público. Alguns caminhos comuns:
 
 | Tipo de licença | Exemplos | Efeito principal |
 |---|---|---|

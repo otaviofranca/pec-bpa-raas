@@ -55,7 +55,7 @@ Achados da inspeção:
 - O **mapa do PEC** cobria a versão 5.5.28, com 1.180 tabelas, mas nada sobre CAPS, BPA ou RAAS. Serviu de padrão de junção, não de extração pronta.
 - Sem acesso ao banco real, as consultas foram testadas num **banco simulado** com dados 100% fictícios ([D03](../../docs/decisoes.md#d03-banco-simulado-enquanto-o-pec-real-não-está-acessível)).
 
-Nesse dia nasceu a primeira versão: núcleo comum, geração da RAAS-PSI e do BPA, configuração por unidade, **janela tkinter**, banco simulado, testes e documentação. Commit `68f1baf`, "Sistemas PEC para BPA e RAAS-PSI".
+Nesse dia nasceu a primeira versão: núcleo comum, geração da RAAS-PSI e do BPA, configuração por unidade, **janela tkinter**, banco simulado, testes e documentação. Commit `5e8e38b`, "Sistemas PEC para BPA e RAAS-PSI".
 
 ## 10 a 15/11/2026: os primeiros testes de importação
 
@@ -72,7 +72,7 @@ A teoria encontrou os programas oficiais:
 - **CPF primeiro:** CPF válido tem prioridade sobre o CNS; paciente sem nenhum dos dois bloqueia.
 - **Digitação de CNS ou CPF** para quem não tem nenhum dos dois no PEC, guardada fora do Git: a única exceção à regra de não digitar dados por paciente ([D30](../../docs/decisoes.md#d30-a-unidade-não-digita-dados-por-paciente)).
 - **Cenário de importação** no banco simulado, para testar o BPA-Mag e o RAAS3 sem o PEC.
-- Repositório privado criado no GitHub (commits `bc8fb33` e `482774e`).
+- Repositório privado criado no GitHub (commits `cf19650` e `f48b665`).
 
 ## 16/11/2026: o formato aceito
 
@@ -121,8 +121,8 @@ O responsável pediu que o projeto ficasse "o mais organizado possível", com m�
 - **Segurança:** verificador de LGPD (`tools/verifica_seguranca.py`) no gancho de commit e na CI, que bloqueia caminhos proibidos, arquivos de produção e números com dígito verificador válido de CPF ou CNS, sem nunca mostrar o valor. O histórico inteiro do Git foi conferido.
 - **Correção:** geração bloqueada passou a tirar da pasta do mês o arquivo da geração anterior, para não ser enviado por engano ([D09](../../docs/decisoes.md#d09-geração-bloqueada-tira-da-pasta-o-arquivo-da-geração-anterior)).
 - **Documentação:** `docs/` reorganizada (requisitos, arquitetura, decisões, situação, operação, especificação, oficiais e histórico), `SECURITY.md`, `CONTRIBUTING.md` e `CHANGELOG.md`.
-- **Git:** o trabalho de 11/11 a 27/11, que ainda não tinha commit, foi registrado num commit próprio, copiado da cópia de segurança (`3bb9597`), e a reorganização em outro (`fe389fb`). Os dois entraram na `main` pelo pull request #1, com a CI verde.
-- **Coautoria:** a pedido do responsável, commits e pull requests não levam o assistente de IA como coautor ([D06](../../docs/decisoes.md#d06-commit-e-push-só-quando-o-responsável-pedir)).
+- **Git:** o trabalho de 11/11 a 27/11, que ainda não tinha commit, foi registrado num commit próprio, copiado da cópia de segurança (`1662c51`), e a reorganização em outro (`9c32847`). Os dois entraram na `main` pelo pull request #1, com a CI verde.
+- **Coautoria:** a pedido do responsável, commits e pull requests não levam o assistente de IA como coautor ([D06](../../docs/decisoes.md#d06-commit-e-push-só-quando-o-responsável-pedir)). Em 02/12/2026, quando o repositório ficou público, o histórico foi reescrito para tirar a coautoria dos três primeiros commits.
 - **README** reescrito (pull request #2) e **esta wiki** criada, contando a história e ampliando a documentação.
 
 ## O que esta história ensina

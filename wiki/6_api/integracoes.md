@@ -59,7 +59,7 @@ A tela abre em janela própria do Microsoft Edge (procurado nas pastas de progra
 
 | Serviço | Uso |
 |---|---|
-| Repositório privado | Código, documentação e esta wiki |
+| Repositório público | Código, documentação e esta wiki |
 | GitHub Actions | CI a cada pull request e a cada envio à `main` ([Pipeline de CI/CD](../8_operacao/ci_cd.md)) |
 | Dependabot | Pedido mensal de atualização de dependências e ações |
 

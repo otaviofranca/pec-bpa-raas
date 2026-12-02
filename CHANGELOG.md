@@ -13,6 +13,7 @@ Mudanças visíveis do sistema, da mais recente para a mais antiga. Formato base
 ### Mudou
 
 - README reescrito: o que o sistema confere antes de gerar, diagrama do fluxo, comandos do terminal numa tabela e documentação organizada por público.
+- Repositório público: problema de segurança passa a ser relatado só direto ao responsável, nunca em issue (`SECURITY.md`); a wiki deixa de dizer que o repositório é privado.
 
 ## [0.4.0] - 2026-12-01
 
