@@ -2,7 +2,7 @@
 
 Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acrescente uma entrada no **Diário**, a mais recente primeiro. Decisões vão para [decisoes.md](decisoes.md); perguntas à FMS, para [pendencias_fms.md](pendencias_fms.md).
 
-## Agora (01/12/2026)
+## Agora (02/12/2026)
 
 | Frente | Situação | Próximo passo |
 |---|---|---|
@@ -12,7 +12,7 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 | BPA-Mag | O BPA de teste de 11/2026 entra na base, mas a exportação sai só com o cabeçalho | Importar o kit do SIA 202611a no BPA-Mag, rodar a consistência e trazer o relatório |
 | RAAS3 | Formato aceito em 16/11; o arquivo atual (admissões corrigidas em 27/11) ainda não foi importado | Importar o AA de 10/2026. **Antes de exportar para a FMS, tirar da base do RAAS3 os 7 pacientes fictícios** |
 | FMS | Respostas pendentes | Levar as perguntas de [pendencias_fms.md](pendencias_fms.md) |
-| GitHub | `main` em dia desde 01/12/2026: reorganização (pull request #1) e README novo (pull request #2) juntados, com a CI verde | Levar a wiki à `main` por pull request, no ramo `docs/wiki` |
+| GitHub | Repositório **público** desde 02/12/2026. `main` com reorganização, README e wiki (pull requests #1 a #3), CI verde, marca `v0.4.0`; histórico sem coautoria do assistente (reescrito em 02/12) | Definir a licença ([Licença e créditos](../wiki/9_comunidade/licenca_e_creditos.md)); considerar proteger a `main` e ativar o relato privado de vulnerabilidades, agora disponíveis |
 
 ### Ambiente desta máquina
 
@@ -20,9 +20,18 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 - Gancho de commit ativo (`git config core.hooksPath .githooks`).
 - O Controle Inteligente de Aplicativos do Windows bloqueou o `psycopg` uma vez, em 09/11, e liberou ao repetir.
 - O banco simulado roda num PostgreSQL de pasta temporária (pacote `pgserver`, porta 55432), que some entre sessões. Como recriar: [banco_simulado.md](operacao/banco_simulado.md#sem-docker-postgresql-embutido-pgserver).
-- Backups da reorganização, fora do Git: `antes-da-organizacao-27-11-2026/` (cópia integral do projeto em 27/11, com o `.git`), `sobras/` e `git-antigo/`. Tudo o que tinham foi restaurado ou está no histórico do Git, inclusive os protótipos de tela de `prototipo/` (no commit do estado de 27/11). Podem ser apagados depois de conferidos.
+- Cópia do histórico do Git anterior à reescrita de 02/12/2026, fora do projeto: `D:\backup-git-pec-bpa-raas-2026-12-02.git` (espelho com todos os ramos). Pode ser apagada quando a `main` nova estiver confirmada.
 
 ## Diário
+
+### 02/12/2026: repositório público e histórico sem coautoria
+
+- O responsável tornou o repositório público. Antes de mexer no GitHub, todo o histórico (380 versões de arquivo, 283 caminhos, inclusive os ramos já juntados) foi conferido com as regras de `tools/verifica_seguranca.py`: nenhum CPF, CNS, arquivo de produção ou segredo; o `.env.example` só tem valores de exemplo e a senha do banco simulado, que já está na CI.
+- A pedido do responsável, o histórico foi reescrito para tirar a linha `Co-Authored-By` dos três commits de 09/11 e 11/11 (D06). Só as mensagens mudaram: cada commit manteve a árvore de arquivos, o autor e a data. A `main` foi enviada com push forçado, e os códigos dos commits citados em `docs/` e na wiki foram atualizados. Os pull requests #1 a #3 continuam mostrando os commits antigos, que o GitHub guarda nas referências dos pull requests.
+- Ramos já juntados apagados (`refatoracao/organizacao-do-projeto`, `docs/melhora-readme`, `docs/wiki`) e ligada a opção do GitHub que apaga o ramo ao juntar o pull request.
+- Marca `v0.4.0` criada no merge do pull request #1, que é o estado da versão 0.4.0 do CHANGELOG.
+- Backups da reorganização apagados (`antes-da-organizacao-27-11-2026/`, `sobras/` e `git-antigo/`), depois de conferir pelo conteúdo, arquivo a arquivo, que tudo já estava no Git ou no projeto: os textos diferiam só no fim de linha (CRLF), o `tests/test_glosas.py` só nas marcas `lgpd: ficticio`, e os dados de `sobras/saida/` eram idênticos aos de `saida/`.
+- Textos que diziam que o repositório é privado foram corrigidos. Em `SECURITY.md`, problema de segurança passa a ser relatado só direto ao responsável, nunca em issue, que agora é pública.
 
 ### 01/12/2026: projeto reorganizado
 
@@ -69,7 +78,7 @@ Documento vivo. A cada sessão de trabalho, atualize o quadro **Agora** e acresc
 
 ### 11/11/2026
 
-- Primeiro envio ao GitHub, em repositório privado: https://github.com/otaviofranca/pec-bpa-raas (branch `main`, commits `68f1baf`, `bc8fb33` e `482774e`).
+- Primeiro envio ao GitHub, em repositório privado: https://github.com/otaviofranca/pec-bpa-raas (branch `main`, commits `5e8e38b`, `cf19650` e `f48b665`).
 - CID do histórico, CPF primeiro, digitação de CNS/CPF e cenário de importação para testar o BPA-Mag e o RAAS3 sem o PEC.
 
 ### 09/11/2026

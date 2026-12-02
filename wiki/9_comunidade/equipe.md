@@ -23,7 +23,7 @@ O responsável:
 
 ## Como entrar
 
-O repositório é privado. Para participar:
+O repositório é público para leitura; para contribuir:
 
 1. fale com o responsável;
 2. leia o [Guia de contribuição](../7_desenvolvimento/guia_de_contribuicao.md), o [SECURITY.md](../../SECURITY.md) e o [Código de conduta](codigo_de_conduta.md);

@@ -90,4 +90,4 @@ O sistema lê dados de saúde de pacientes, que a LGPD (Lei 13.709/2018) classif
 
 ## Como relatar um problema de segurança
 
-Fale direto com o responsável pelo sistema ou abra uma issue no repositório, que é privado. Não inclua dados de pacientes no relato: descreva o problema e onde ele acontece.
+Fale direto com o responsável pelo sistema. **Não abra issue**: o repositório é público, e qualquer pessoa leria o relato. Não inclua dados de pacientes no relato: descreva o problema e onde ele acontece.

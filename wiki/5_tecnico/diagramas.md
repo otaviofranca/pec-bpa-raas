@@ -181,20 +181,22 @@ Os nomes dos ramos estão abreviados; os reais seguem o padrão `tipo/descricao`
 
 ```mermaid
 gitGraph
-    commit id: "68f1baf"
-    commit id: "bc8fb33"
-    commit id: "482774e"
+    commit id: "5e8e38b"
+    commit id: "cf19650"
+    commit id: "f48b665"
     branch organizacao
-    commit id: "3bb9597"
-    commit id: "fe389fb"
+    commit id: "1662c51"
+    commit id: "9c32847"
     checkout main
     merge organizacao
     branch readme
-    commit id: "a50a207"
+    commit id: "6dd21e7"
     checkout main
     merge readme
     branch wiki
-    commit id: "paginas da wiki"
+    commit id: "f005dc8"
+    checkout main
+    merge wiki
 ```
 
 ## Leia também
